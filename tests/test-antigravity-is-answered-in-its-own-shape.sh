@@ -140,6 +140,33 @@ answer="$(called Stop '. + {executionNum: 1, terminationReason: "model_stop", fu
 jq --exit-status '.decision == "continue" and .reason == "not done yet"' <<< "$answer" >/dev/null 2>&1
 assert "a stop hook that blocks keeps the agent going" "$?" "got '$answer'"
 
+cat > "$probe/hooks/stub-reply.sh" <<'HOOK'
+#!/usr/bin/env bash
+payload="$(cat)"
+. "$(dirname "$0")/lib/reply.sh"
+hook_last_reply "$payload" "$(hook_field "$payload" transcript_path)" > "$REPLIED"
+hook_field "$payload" stop_hook_active > "$REPLIED.active"
+HOOK
+
+# A transcript as Antigravity writes it: one step to a line, the model's answers
+# as PLANNER_RESPONSE, the last of them a tool call with no text.
+transcript="$WORK/transcript.jsonl"
+{
+  printf '%s\n' '{"step_index":0,"source":"USER_EXPLICIT","type":"USER_INPUT","content":"make it so"}'
+  printf '%s\n' '{"step_index":1,"source":"MODEL","type":"PLANNER_RESPONSE","content":"first answer"}'
+  printf '%s\n' '{"step_index":2,"source":"MODEL","type":"PLANNER_RESPONSE","content":"line one\nline two"}'
+  printf '%s\n' '{"step_index":3,"source":"MODEL","type":"PLANNER_RESPONSE","content":""}'
+  printf '%s\n' '{"step_index":4,"source":"SYSTEM","type":"SYSTEM_MESSAGE","content":"not the reply"}'
+} > "$transcript"
+export REPLIED="$WORK/replied"
+called Stop ". + {executionNum: 1, terminationReason: \"NO_TOOL_CALL\", fullyIdle: true, continuationActive: true,
+  transcriptPath: \"$transcript\"}" stub-reply.sh >/dev/null
+[ "$(cat "$REPLIED")" = "$(printf 'line one\nline two')" ]
+assert "a stop hook reads the reply the turn ended with out of Antigravity's transcript" "$?" "got '$(cat "$REPLIED")'"
+
+[ "$(cat "$REPLIED.active")" = "true" ]
+assert "and knows when a stop hook already kept the agent going" "$?" "got '$(cat "$REPLIED.active")'"
+
 if [ -n "$(jq --raw-output '.hooks.SessionStart[0] // empty' "$DECLARED")" ]; then
   first="$(jq --raw-output '.hooks.SessionStart[0]' "$DECLARED")"
   given="$(printf '{}' | env "${PREFIX}_PLAIN=1" bash "$probe/hooks/$first")"

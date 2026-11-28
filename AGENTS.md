@@ -160,6 +160,7 @@ Each of these was a real failure on a real client, and something here holds it:
 | a shell too old fails with a sentence, not a syntax error | `lib/shell.sh`, sourced by both roots of the graph |
 | across plugins, a deny on a tool call outranks an allow | `lib/permission.sh`, and the Pi extension's `tool_call`, which merges through it |
 | a client may answer in a shape of its own, and run a hook from the plugin's own directory | `harnesses/antigravity/antigravity-hook.sh` |
+| a client may write its transcript in a shape of its own, so a stop hook is handed the reply | `harnesses/antigravity/antigravity-hook.sh` |
 | a plugin may register no session start hook at all | `builder/contents.sh` writes a function body that is never empty, and `registration` in `builder/harnesses.sh` keeps a harness's own hooks |
 
 ## Writing
