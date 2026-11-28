@@ -1,0 +1,35 @@
+{
+	"name": "Antigravity",
+	"runs": {
+		"hooks": true,
+		"events": [
+			"session_start",
+			"prompt",
+			"before_tool",
+			"after_tool",
+			"stop"
+		],
+		"tool_kinds": [
+			"bash",
+			"read",
+			"write",
+			"edit",
+			"multi_edit",
+			"grep",
+			"glob",
+			"list",
+			"web_fetch",
+			"web_search",
+			"agent"
+		],
+		"done_through": {
+			"delete": "bash",
+			"move": "bash",
+			"notebook_edit": "edit",
+			"powershell": "bash"
+		},
+		"skills": true,
+		"settings": "install"
+	},
+	"note": "Antigravity has no event for a prompt, so the prompt hooks run before the first model call of each run of the agent loop. It has none for a permission request, a compaction, the end of a session or a subagent, and an MCP tool reaches a hook under a name the SDK cannot match. What a tool hook says reaches the agent before its next model call rather than with the result, and the hook is not shown what the tool returned."
+}

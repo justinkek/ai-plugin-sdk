@@ -46,6 +46,16 @@ codex="$built/codex/hooks/hooks.json"
 [ "$(groups "$codex" PreToolUse)" = '{"matcher":"^(Bash|apply_patch)$","if":[]}' ]
 assert "Codex filters on tool names alone, so the patterns are left to the hook" "$?" "$(groups "$codex" PreToolUse)"
 
+antigravity="$built/antigravity/hooks.json"
+[ "$(jq --compact-output '.fixture.PreToolUse[] | {matcher, if: [.hooks[].if // empty]}' "$antigravity")" \
+  = '{"matcher":"^(replace_file_content|run_command|write_to_file)$","if":[]}' ]
+assert "Antigravity filters on tool names alone too, under its own names" "$?" \
+  "$(jq --compact-output '.fixture.PreToolUse' "$antigravity")"
+
+grep --quiet 'Antigravity.*agent_report never run' "$fixture/COMPATIBILITY.md"
+assert "and the page says an agent_report hook, which Antigravity has no tool for, never runs there" "$?" \
+  "$(grep Antigravity "$fixture/COMPATIBILITY.md")"
+
 groups "$claude" SessionStart | grep --quiet --fixed-strings '{"matcher":"startup|resume","if":[]}'
 assert "an event that is not a tool call filters on its own values" "$?" "$(groups "$claude" SessionStart)"
 
@@ -81,6 +91,18 @@ assert "one Codex patch is one entry per file it asked for" "$?" "it read '$(ent
 edited="$(printf '%s' "$payload" | bash "$built/codex/hooks/guard.sh" | jq --raw-output 'select(.kind == "edit") | "\(.removed) -> \(.added)"')"
 [ "$edited" = "value=1 -> value=2" ]
 assert "and an edit carries what it removed and what it added" "$?" "it read '$edited'"
+
+# The adapter puts Antigravity's toolCall where every other client puts it.
+[ "$(entries antigravity '{"tool_name":"run_command","tool_input":{"CommandLine":"git push","Cwd":"/w"}}')" = "bash git push" ]
+assert "an Antigravity command is a bash entry" "$?" "it was not handed over"
+
+[ "$(entries antigravity '{"tool_name":"write_to_file","tool_input":{"TargetFile":"bin/run.sh","CodeContent":"x"}}')" = "write bin/run.sh" ]
+assert "and a shell file it writes is a write entry" "$?" "it was not"
+
+edited="$(printf '%s' '{"tool_name":"replace_file_content","tool_input":{"TargetFile":"run.txt","TargetContent":"value=1","ReplacementContent":"value=2"}}' \
+  | bash "$built/antigravity/hooks/guard.sh" | jq --raw-output '"\(.kind) \(.removed) -> \(.added)"')"
+[ "$edited" = "edit value=1 -> value=2" ]
+assert "and its edit carries what it removed and what it added" "$?" "it read '$edited'"
 
 printf "\nTest group: each distribution carries only its own client's reader\n"
 

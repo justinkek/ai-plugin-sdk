@@ -194,6 +194,7 @@ the hooks, and `strongest_permission` in `lib/permission.sh` is the merge.
 | Claude Code, in the cloud    | `claude-code-cloud` |
 | Codex                        | `codex`             |
 | Pi                           | `pi`                |
+| Antigravity                  | `antigravity`       |
 
 Pi installs a plugin from its repository and loads only what the plugin's own
 `package.json` names under `pi`. The build cannot write that file, so name both
@@ -205,6 +206,14 @@ parts it writes for Pi:
   "skills": ["./distributions/pi/skills"]
 }
 ```
+
+Antigravity reads neither Claude's payload nor its answers, so its
+`hooks.json` runs every script through `antigravity-hook.sh`, which the build
+puts beside it. That script hands the hook the payload every other client
+sends and turns what it answers into Antigravity's own: a system message at
+the start of a session and before a model call, a decision on a tool call.
+Gemini CLI reads extensions in a format of its own, and nothing is built for
+it.
 
 A page any of them ships is the SDK's. Put a file of the same name under your
 plugin's `clients/<client>/` and yours is used instead.

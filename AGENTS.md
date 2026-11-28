@@ -136,6 +136,13 @@ A test fails on anything the build writes that still holds one.
 the plugin's root, and whether it reads the answer envelope or the text a hook
 prints. Nothing else in the build names a harness.
 
+A harness that reads neither Claude's payload nor its answers names three more
+things. `adapter` is a script of its own that every registration runs, handed
+the event and the hook. `events` is its own name for each event it fires, and
+an event it has no name for is not registered there. `registration_root` is
+how a registration names the plugin's directory where that differs from what a
+page tells a person. Antigravity is the one that does.
+
 ## Facts the SDK carries
 
 Each of these was a real failure on a real client, and something here holds it:
@@ -152,6 +159,7 @@ Each of these was a real failure on a real client, and something here holds it:
 | two plugins must not drain each other's notes | `lib/notes.sh`, under the plugin's own home |
 | a shell too old fails with a sentence, not a syntax error | `lib/shell.sh`, sourced by both roots of the graph |
 | across plugins, a deny on a tool call outranks an allow | `lib/permission.sh`, and the Pi extension's `tool_call`, which merges through it |
+| a client may answer in a shape of its own, and run a hook from the plugin's own directory | `harnesses/antigravity/antigravity-hook.sh` |
 | a plugin may register no session start hook at all | `builder/contents.sh` writes a function body that is never empty, and `registration` in `builder/harnesses.sh` keeps a harness's own hooks |
 
 ## Writing

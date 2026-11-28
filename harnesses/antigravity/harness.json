@@ -1,0 +1,24 @@
+{
+	"order": 5,
+	"root": "$HOME/.gemini/config/plugins/{{name}}",
+	"registration": "hooks.json",
+	"registration_root": ".",
+	"manifest": ".antigravity-plugin/plugin.json",
+	"reads": "envelope",
+	"adapter": "antigravity-hook.sh",
+	"events": {
+		"SessionStart": "SessionStart",
+		"UserPromptSubmit": "PreInvocation",
+		"PreToolUse": "PreToolUse",
+		"PostToolUse": "PostToolUse",
+		"Stop": "Stop"
+	},
+	"ships": [
+		"hooks",
+		"skills"
+	],
+	"serves": [
+		"antigravity"
+	],
+	"tools": "antigravity"
+}

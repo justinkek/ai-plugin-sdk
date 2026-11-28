@@ -1,0 +1,21 @@
+{
+	"says": "Each common tool kind, and the tools that carry it on Antigravity. Antigravity matches a hook to a tool by name alone, so every pattern is checked by the hook. The names and their arguments are the ones Antigravity's hooks page lists; no tool of its own carries a notebook, a delete or a move, and an MCP tool's name at a hook is not documented, so none of those is here.",
+	"filters_input": false,
+	"kinds": {
+		"bash": { "tools": ["run_command"] },
+		"powershell": { "tools": ["run_command"] },
+		"read": { "tools": ["view_file"] },
+		"write": { "tools": ["write_to_file"] },
+		"edit": { "tools": ["replace_file_content"] },
+		"multi_edit": { "tools": ["replace_file_content", "multi_replace_file_content"] },
+		"notebook_edit": { "tools": ["replace_file_content"] },
+		"delete": { "tools": ["run_command"] },
+		"move": { "tools": ["run_command"] },
+		"grep": { "tools": ["grep_search"] },
+		"glob": { "tools": ["find_by_name"] },
+		"list": { "tools": ["list_dir"] },
+		"web_fetch": { "tools": ["read_url_content"] },
+		"web_search": { "tools": ["search_web"] },
+		"agent": { "tools": ["invoke_subagent"] }
+	}
+}

@@ -35,6 +35,15 @@
 			]
 		},
 		{
+			"vendor": "Google",
+			"products": [
+				{ "product": "Antigravity", "surface": "Desktop GUI", "where": "Local", "client": "antigravity" },
+				{ "product": "Antigravity", "surface": "CLI", "where": "Local", "client": "antigravity" },
+				{ "product": "Antigravity", "surface": "IDE", "where": "Local", "client": null, "says": "Not verified" },
+				{ "product": "Gemini CLI", "surface": "CLI", "where": "Local", "client": null, "says": "Not supported" }
+			]
+		},
+		{
 			"vendor": "ZCode",
 			"products": [
 				{ "product": "ZCode", "surface": "Desktop GUI", "where": "Local", "client": "zcode" }

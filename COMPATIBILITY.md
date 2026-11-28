@@ -39,6 +39,15 @@ under the tables says which.
 | Codex | CLI | Local | Supported |
 | Codex | IDE extension | Local | Not supported |
 
+**Google**
+
+| Product | Surface | Where it runs | Support |
+| --- | --- | --- | --- |
+| Antigravity | Desktop GUI | Local | Supported |
+| Antigravity | CLI | Local | Supported |
+| Antigravity | IDE | Local | Not verified |
+| Gemini CLI | CLI | Local | Not supported |
+
 **ZCode**
 
 | Product | Surface | Where it runs | Support |

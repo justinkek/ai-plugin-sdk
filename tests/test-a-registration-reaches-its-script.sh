@@ -4,7 +4,8 @@
 
 printf "Test group: every manifest the build writes is readable JSON\n"
 
-for written in "$BUILT"/*/hooks/hooks.json "$BUILT"/*/settings.json \
+for written in "$BUILT"/*/hooks/hooks.json "$BUILT"/*/hooks.json "$BUILT"/*/settings.json \
+  "$BUILT"/*/.antigravity-plugin/plugin.json \
   "$BUILT"/*/.claude-plugin/plugin.json "$BUILT"/*/.codex-plugin/plugin.json "$BUILT"/*/plugin.json; do
   [ -f "$written" ] || continue
   jq --exit-status . "$written" >/dev/null 2>&1
@@ -52,6 +53,9 @@ for distribution in $(distributions); do
     done
     [ -f "$BUILT/$distribution/src/index.ts" ] \
       && grep --only-matching --extended-regexp '"[a-z-]+\.sh"' "$BUILT/$distribution/src/index.ts"
+    # The Antigravity adapter is handed the script by name, last on the line.
+    [ -f "$BUILT/$distribution/hooks.json" ] \
+      && jq --raw-output '.[][][] | (.hooks // [.])[] | .command' "$BUILT/$distribution/hooks.json"
     true
   )"
 
