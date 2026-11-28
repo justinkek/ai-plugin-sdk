@@ -17,6 +17,14 @@
 		"hooks",
 		"skills"
 	],
+	"reserved_folders": {
+		"rules": "sdk-rules",
+		"agents": "sdk-agents",
+		"commands": "sdk-commands",
+		"workflows": "sdk-workflows",
+		"sidecars": "sdk-sidecars",
+		"bin": "sdk-bin"
+	},
 	"serves": [
 		"antigravity"
 	],

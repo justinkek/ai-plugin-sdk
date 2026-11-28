@@ -67,6 +67,19 @@ from an older copy stops and says so rather than writing folders by rules it
 has not got. Leave it out and any copy builds it. The version that did build
 is written at the foot of `INSTALL.md`.
 
+`ships` names the folders an install carries besides the hooks and skills. A
+hook reads one through `plugin_folder`, never `$PLUGIN_ROOT/rules`:
+
+```bash
+sed "s/{ceiling}/8/" "$(plugin_folder rules)/house.md"
+```
+
+A client may read a folder of that name for itself. Antigravity reads every
+`.md` under `rules/` as a rule of its own, and `agents/`, `commands/`,
+`workflows/`, `sidecars/` and `bin/` each mean something to it too, so its
+build writes them as `sdk-rules/`, `sdk-agents/` and so on. Your source keeps
+`rules/`, and every other client gets `rules/`.
+
 `clients` is optional. Leave it out and the plugin is built for every client the
 SDK knows, minus any it could not reach - a client running neither hooks nor
 skills. Name it only to narrow that. `hooks` is read by every harness: each one registers those

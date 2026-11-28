@@ -75,6 +75,7 @@ silencing a warning is a decision, so it is written down.
 | the shell a hook needs | `lib/shell.sh` |
 | the paths every setting reads | `lib/settings/paths.sh`, the one file there that is not a function |
 | which parts get copied where | `builder/contents.sh` |
+| a folder name a client reads for itself, and what the build calls a plugin's folder of that name there | `reserved_folders` in `harnesses/<harness>/harness.json` |
 | when a plugin has to raise its version | `version-changed`, which a plugin's CI runs; `tests/version-changed` is the SDK's own |
 | how a page or a README is written | `builder/pages.sh` |
 | how a skill is rendered | `builder/skills.sh` |
@@ -161,6 +162,7 @@ Each of these was a real failure on a real client, and something here holds it:
 | across plugins, a deny on a tool call outranks an allow | `lib/permission.sh`, and the Pi extension's `tool_call`, which merges through it |
 | a client may answer in a shape of its own, and run a hook from the plugin's own directory | `harnesses/antigravity/antigravity-hook.sh` |
 | a client may write its transcript in a shape of its own, so a stop hook is handed the reply | `harnesses/antigravity/antigravity-hook.sh` |
+| a client may read a folder in the plugin for itself, such as Antigravity's `rules/` | `reserved_folders` in `harness.json`, and `plugin_folder` in `lib/settings/` |
 | a plugin may register no session start hook at all | `builder/contents.sh` writes a function body that is never empty, and `registration` in `builder/harnesses.sh` keeps a harness's own hooks |
 
 ## Writing

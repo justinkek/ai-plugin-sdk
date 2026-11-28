@@ -20,6 +20,7 @@ case_function() {
 # What the libraries read in place of knowing a plugin. Written into every
 # distribution, so a hook needs no jq to read a setting.
 plugin_manifest_sh() {
+  local harness="$1" folder
   printf '#!/usr/bin/env bash\n\n'
   printf '# The plugin these libraries were built for. Nothing else here names it.\n\n'
   printf "PLUGIN_NAME='%s'\n" "$name"
@@ -51,6 +52,29 @@ plugin_manifest_sh() {
   printf '\nplugin_session_start_hooks() {\n  :\n'
   jq --raw-output $'.hooks.SessionStart[]? | "  printf \'%s\\\\n\' " + (. | @sh)' "$manifest"
   printf '}\n'
+
+  # Where each folder the plugin ships was written in this distribution, for
+  # plugin_folder. A client that reads a folder of that name for itself gets it
+  # under another name.
+  printf '\nplugin_shipped_as() {\n  case "$1" in\n'
+  for folder in $(jq --raw-output '.ships[]? // empty | split("/")[0]' "$manifest" | sort -u); do
+    printf "    %s) printf '%%s' %s ;;\n" "$(printf '%q' "$folder")" "$(printf '%q' "$(shipped_as "$harness" "$folder")")"
+  done
+  printf "    *) printf '%%s' \"\$1\" ;;\n"
+  printf '  esac\n}\n'
+}
+
+# The name a folder the plugin ships is written under for this harness: its own
+# name, unless the client reads a folder of that name for itself. Antigravity
+# reads every .md under rules/ as a rule of its own and wants frontmatter on it,
+# while a plugin's rules are text its hooks print.
+shipped_as() {
+  local harness="$1" folder="$2" top rest renamed
+  top="${folder%%/*}"
+  rest="${folder#"$top"}"
+  renamed="$(jq --raw-output --arg top "$top" '.reserved_folders[$top] // empty' \
+    "$sdk/harnesses/$harness/harness.json")"
+  printf '%s%s' "${renamed:-$top}" "$rest"
 }
 
 # A generated file says so on its second line, so a reader who opens one knows
@@ -67,7 +91,7 @@ mark_scripts() {
 }
 
 hooks() {
-  local target="$1" helper
+  local harness="$1" target="$2" helper
   mkdir -p "$target/hooks/lib"
   cp "$plugin"/hooks/*.sh "$target/hooks/" 2>/dev/null || true
   # The SDK's own hooks, which a plugin does not write and does not register.
@@ -76,7 +100,7 @@ hooks() {
   # whole. settings.json is the build's, not a hook's.
   cp -R "$sdk"/lib/. "$target/hooks/lib/"
   rm -f "$target/hooks/lib/settings.json"
-  plugin_manifest_sh > "$target/hooks/lib/plugin-manifest.sh"
+  plugin_manifest_sh "$harness" > "$target/hooks/lib/plugin-manifest.sh"
 
   # A plugin's own hooks/ holds hooks, which a harness runs, and files its hooks
   # source, which nothing runs. The second kind ends -lib.sh, and migrations.sh
@@ -98,12 +122,15 @@ tool_reader() {
 }
 
 # Whatever else the plugin says it ships: its rules, its templates, its data.
+# Each goes under the name shipped_as gives it, which a hook finds through
+# plugin_folder.
 shipped() {
-  local target="$1" folder
+  local harness="$1" target="$2" folder written
   for folder in $(jq --raw-output '.ships[]? // empty' "$manifest"); do
     [ -d "$plugin/$folder" ] || continue
-    mkdir -p "$target/$folder"
-    cp -R "$plugin/$folder/." "$target/$folder/"
+    written="$(shipped_as "$harness" "$folder")"
+    mkdir -p "$target/$written"
+    cp -R "$plugin/$folder/." "$target/$written/"
   done
 }
 
@@ -122,7 +149,7 @@ contents() {
   mkdir -p "$target"
   cp "$source_manifest" "$target/plugin.json"
 
-  if ships "$harness" hooks; then hooks "$target"; tool_reader "$harness" "$target"; setting_writer "$target"; fi
-  shipped "$target"
+  if ships "$harness" hooks; then hooks "$harness" "$target"; tool_reader "$harness" "$target"; setting_writer "$target"; fi
+  shipped "$harness" "$target"
   if ships "$harness" skills; then skills "$harness" "$target"; fi
 }
