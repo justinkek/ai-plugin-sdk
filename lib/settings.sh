@@ -11,6 +11,7 @@
 
 . "${BASH_SOURCE[0]%/*}/shell.sh"
 . "${BASH_SOURCE[0]%/*}/settings/paths.sh"
+. "${BASH_SOURCE[0]%/*}/settings/plugin_folder.sh"
 . "${BASH_SOURCE[0]%/*}/settings/plugin_expanded.sh"
 . "${BASH_SOURCE[0]%/*}/settings/settings_from_project.sh"
 . "${BASH_SOURCE[0]%/*}/settings/project_settings_directory.sh"

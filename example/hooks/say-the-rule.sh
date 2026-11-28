@@ -18,7 +18,7 @@ said() {
     greeting_for "$([ -n "$(setting_value GREETING_NAME)" ] && printf ', %s' "$(setting_value GREETING_NAME)")"
     printf '\n\n' 
   fi
-  sed "s/{ceiling}/$(setting_value LINE_CEILING)/" "$PLUGIN_ROOT/rules/house.md"
+  sed "s/{ceiling}/$(setting_value LINE_CEILING)/" "$(plugin_folder rules)/house.md"
 }
 
 said | hook_say "$(hook_event_of "$payload")"
