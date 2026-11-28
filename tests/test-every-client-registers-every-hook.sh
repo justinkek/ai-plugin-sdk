@@ -7,9 +7,16 @@
 printf "Test group: every hook is registered in every distribution that ships hooks\n"
 
 # What a distribution registers, by file name alone.
+# Antigravity's hooks.json holds one named hook, each event under it, and runs
+# each script through its adapter, naming the script last.
 scripts_in() {
   local where="$1"
   [ -f "$where" ] || return 0
+  if [ "$(basename "$where")" = hooks.json ] && [ "$(basename "$(dirname "$where")")" != hooks ]; then
+    jq --raw-output '.[][][] | (.hooks // [.])[] | .command' "$where" \
+      | sed -e 's/"$//' -e 's/.*"//' | sort --unique
+    return 0
+  fi
   jq --raw-output '.hooks | to_entries[] | .value[] | .hooks[] | .command' "$where" \
     | sed -e 's/"$//' -e 's#.*/##' | sort --unique
 }
@@ -18,6 +25,8 @@ registration_of() {
   local distribution="$1"
   if [ -f "$BUILT/$distribution/hooks/hooks.json" ]; then
     printf '%s' "$BUILT/$distribution/hooks/hooks.json"
+  elif [ -f "$BUILT/$distribution/hooks.json" ]; then
+    printf '%s' "$BUILT/$distribution/hooks.json"
   else
     printf '%s' "$BUILT/$distribution/settings.json"
   fi
