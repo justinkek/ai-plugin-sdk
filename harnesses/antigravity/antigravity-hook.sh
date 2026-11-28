@@ -15,6 +15,9 @@
 #   PreToolUse, PostToolUse  text      -> carried to the next model call
 #   Stop               decision block  -> decision continue
 #
+# A Stop hook is handed the reply the turn ended with, read out of
+# Antigravity's transcript, as Claude Code hands it over.
+#
 # The script runs in the workspace, as it would on any other client, so a
 # project's own settings are the ones it reads.
 
@@ -64,7 +67,23 @@ if [ "$event" = UserPromptSubmit ]; then
   fi
 fi
 
-translated="$(jq --compact-output --arg event "$event" '
+# Antigravity's Stop payload carries no reply, and its transcript is in a shape
+# of its own, one step to a line, so the reply the turn ended with is read out
+# of it here: the last answer of the model's that holds text. A hook reads it
+# as last_assistant_message, as it would on Claude Code.
+reply=""
+if [ "$event" = Stop ]; then
+  transcript="$(jq --raw-output '.transcriptPath // ""' <<< "$payload")"
+  if [ -n "$transcript" ] && [ -f "$transcript" ]; then
+    reply="$(jq --raw-input --raw-output --slurp '
+      split("\n") | map(try fromjson catch null)
+      | map(select(type == "object" and .type == "PLANNER_RESPONSE"
+          and (.content | type) == "string" and .content != ""))
+      | last | .content // ""' "$transcript" 2>/dev/null)"
+  fi
+fi
+
+translated="$(jq --compact-output --arg event "$event" --arg reply "$reply" '
   . + {hook_event_name: $event,
        session_id: (.conversationId // ""),
        cwd: (.workspacePaths[0]? // ""),
@@ -72,6 +91,8 @@ translated="$(jq --compact-output --arg event "$event" '
        prompt: (.lastUserInput // "")}
   + (if .toolCall then {tool_name: (.toolCall.name // ""), tool_input: (.toolCall.args // {})} else {} end)
   + (if $event == "PostToolUse" then {tool_response: {error: (.error // "")}} else {} end)
+  + (if $event == "Stop" then {stop_hook_active: (.continuationActive // false)}
+       + (if $reply == "" then {} else {last_assistant_message: $reply} end) else {} end)
 ' <<< "$payload")"
 workspace="$(jq --raw-output '.cwd' <<< "$translated")"
 
