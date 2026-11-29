@@ -41,7 +41,8 @@ assert "the merge exits 0" "$?" "an install would report a failure"
 assert "every command names the checkout it was run from" "$?" \
   "they name the path the registrations state, which an install elsewhere has nothing at"
 
-printf '%s' "$(cat "$settings")" | grep --quiet --perl-regexp '^\t"hooks"'
+# A literal tab in the pattern, because only GNU grep reads \t as one.
+printf '%s' "$(cat "$settings")" | grep --quiet "$(printf '^\t"hooks"')"
 assert "and the file is written with tabs, as the one beside it is" "$?" \
   "a reader opening it sees it reformatted"
 

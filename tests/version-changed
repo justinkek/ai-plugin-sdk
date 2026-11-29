@@ -26,7 +26,7 @@ now="$(jq --raw-output '.version' "$sdk/package.json")"
 build_reads() {
   printf 'build\npackage.json\n'
   grep --recursive --only-matching --extended-regexp '\$sdk"?/[a-zA-Z.-]+' \
-    "$sdk/build" "$sdk/builder" | sed -e 's/^[^:]*://' -e 's/\$sdk"\?\///' | sort --unique
+    "$sdk/build" "$sdk/builder" | sed -e 's/^[^:]*://' -e 's/\$sdk"*\///' | sort --unique
 }
 
 changed_files() {
