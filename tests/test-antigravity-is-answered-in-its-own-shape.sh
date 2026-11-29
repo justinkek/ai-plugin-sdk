@@ -223,7 +223,10 @@ assert "and knows when a stop hook already kept the agent going" "$?" "got '$(ca
 
 if [ -n "$(jq --raw-output '.hooks.SessionStart[0] // empty' "$DECLARED")" ]; then
   first="$(jq --raw-output '.hooks.SessionStart[0]' "$DECLARED")"
-  given="$(printf '{}' | env "${PREFIX}_PLAIN=1" bash "$probe/hooks/$first")"
+  # A plugin can print something on its first run only, so that run is spent
+  # before the two that are compared.
+  printf '{"hook_event_name":"SessionStart"}' | env "${PREFIX}_PLAIN=1" bash "$probe/hooks/$first" >/dev/null 2>&1
+  given="$(printf '{"hook_event_name":"SessionStart"}' | env "${PREFIX}_PLAIN=1" bash "$probe/hooks/$first")"
   answer="$(called SessionStart '.conversationId = "c-2"' "$first")"
   [ -n "$given" ] && jq --exit-status --arg given "$given" \
     '.injectSteps[0].systemMessage.systemMessage == $given' <<< "$answer" >/dev/null 2>&1
