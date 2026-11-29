@@ -225,6 +225,10 @@ Antigravity reads neither Claude's payload nor its answers, so its
 puts beside it. That script hands the hook the payload every other client
 sends and turns what it answers into Antigravity's own: a system message at
 the start of a session and before a model call, a decision on a tool call.
+A hook that allows a tool call is Antigravity's `auto_approve`, so
+Antigravity runs it without asking, as Claude Code does, unless a rule the
+person or their organization set says otherwise. A hook that says nothing is
+Antigravity's plain `allow`, which leaves the call to Antigravity's own rules.
 Gemini CLI reads extensions in a format of its own, and nothing is built for
 it.
 

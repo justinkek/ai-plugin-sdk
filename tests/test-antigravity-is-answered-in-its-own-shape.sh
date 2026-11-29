@@ -108,6 +108,60 @@ answer="$(called PreToolUse '. + {toolCall: {name: "view_file", args: {AbsoluteP
 jq --exit-status '.decision == "allow"' <<< "$answer" >/dev/null 2>&1
 assert "a hook with nothing to say leaves the call to Antigravity" "$?" "got '$answer'"
 
+cat > "$probe/hooks/stub-allow.sh" <<'HOOK'
+#!/usr/bin/env bash
+payload="$(cat)"
+. "$(dirname "$0")/lib/tool.sh"
+. "$(dirname "$0")/lib/permission.sh"
+while IFS= read -r entry; do
+  case "$(jq --raw-output .command <<< "$entry")" in
+    "git status") hook_permission allow "git status is read only" ;;
+    "rm -rf /") hook_permission deny "not that" ;;
+    "make deploy") hook_permission ask "a person decides" ;;
+  esac
+done < <(tool_entries "$payload")
+HOOK
+
+ran() { called PreToolUse ". + {toolCall: {name: \"run_command\", args: {CommandLine: \"$1\"}}, stepIdx: 1}" "$2"; }
+
+answer="$(ran "git status" stub-allow.sh)"
+jq --exit-status '.decision == "auto_approve" and .reason == "git status is read only"' <<< "$answer" >/dev/null 2>&1
+assert "an allow is Antigravity's auto_approve, so Antigravity does not ask" "$?" "got '$answer'"
+
+answer="$(ran "ls" stub-allow.sh)"
+[ "$answer" = '{"decision":"allow"}' ]
+assert "a hook that says nothing is plain allow, which leaves the call to Antigravity's own rules" "$?" "got '$answer'"
+
+answer="$(ran "make deploy" stub-allow.sh)"
+jq --exit-status '.decision == "ask"' <<< "$answer" >/dev/null 2>&1
+assert "an ask is Antigravity's ask" "$?" "got '$answer'"
+
+answer="$(ran "rm -rf /" stub-allow.sh)"
+jq --exit-status '.decision == "deny" and .reason == "not that"' <<< "$answer" >/dev/null 2>&1
+assert "a deny is still a deny from a hook that allows other calls" "$?" "got '$answer'"
+
+# A script that reads several entries out of one call answers for each of
+# them, a line apiece, so one call can be allowed in part and denied in part.
+cat > "$probe/hooks/stub-both.sh" <<'HOOK'
+#!/usr/bin/env bash
+cat >/dev/null
+. "$(dirname "$0")/lib/permission.sh"
+hook_permission allow "this part is fine"
+hook_permission deny "that part is not"
+HOOK
+answer="$(ran "git status" stub-both.sh)"
+jq --exit-status '.decision == "deny" and .reason == "that part is not"' <<< "$answer" >/dev/null 2>&1
+assert "and a call allowed in part and denied in part is denied" "$?" "got '$answer'"
+
+cat > "$probe/hooks/stub-odd.sh" <<'HOOK'
+#!/usr/bin/env bash
+cat >/dev/null
+printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"sure"}}\n'
+HOOK
+answer="$(ran "git status" stub-odd.sh)"
+jq --exit-status '.decision == "deny"' <<< "$answer" >/dev/null 2>&1
+assert "a decision that is none of the three is a deny, never an auto_approve" "$?" "got '$answer'"
+
 answer="$(called PostToolUse '. + {toolCall: {name: "write_to_file", args: {TargetFile: "/a"}}, stepIdx: 3, error: ""}' stub-note.sh)"
 [ "$answer" = "{}" ]
 assert "after a tool call it answers with nothing, as Antigravity asks" "$?" "got '$answer'"
