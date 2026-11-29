@@ -8,6 +8,14 @@
 # A test takes the plugin directory as its first argument, so the same tests
 # run against any plugin; with none, they run against the example.
 
+# A test makes scratch repositories, and git would read the machine's own
+# config in them: a global hooks directory, a commit template, a signing key.
+# Then a test says more about the machine than about the SDK. These three make
+# git read nothing but what a test sets itself.
+export GIT_CONFIG_GLOBAL=/dev/null
+export GIT_CONFIG_SYSTEM=/dev/null
+export GIT_CONFIG_NOSYSTEM=1
+
 SDK="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PLUGIN="$(cd "${1:-$SDK/example}" && pwd)"
 MANIFEST="$PLUGIN/plugin.json"
