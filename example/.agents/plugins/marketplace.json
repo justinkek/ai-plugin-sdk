@@ -1,0 +1,16 @@
+{
+	"name": "example-plugin",
+	"interface": {
+		"displayName": "example-plugin",
+		"shortDescription": "What a plugin built with the SDK looks like."
+	},
+	"plugins": [
+		{
+			"name": "example-plugin",
+			"source": {
+				"source": "local",
+				"path": "./distributions/codex"
+			}
+		}
+	]
+}

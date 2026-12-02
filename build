@@ -79,4 +79,5 @@ done
 
 install_page
 compatibility_page "$plugin/COMPATIBILITY.md"
+marketplaces
 git_attributes "$plugin/.gitattributes"
