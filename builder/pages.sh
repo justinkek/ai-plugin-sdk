@@ -161,3 +161,19 @@ install_page() {
     printf '\n## Note\n\n%s\nBuilt with ai-plugin-sdk %s.\n' "$generated" "$sdk_version"
   } > "$page"
 }
+
+# The paths the build owns, named for git. GitHub folds a generated file's diff
+# on a pull request and leaves it out of the language count.
+git_attributes() {
+  local file="$1" folder
+  folder="${out#"$plugin"/}"
+  # A build told to write somewhere outside the plugin has no path to name
+  # that would mean anything in the plugin's repository, so it names none.
+  case "$folder" in /*) return 0 ;; esac
+  {
+    printf '# %s\n' "$generated"
+    printf '%s/** linguist-generated=true\n' "$folder"
+    printf '%s linguist-generated=true\n' "$(basename "$page")"
+    printf 'COMPATIBILITY.md linguist-generated=true\n'
+  } > "$file"
+}

@@ -52,7 +52,10 @@ distribution() {
     [ -n "$carried" ] || continue
     mkdir -p "$target/$(dirname "$carried")"
     filled < "$sdk/harnesses/$harness/$carried" > "$target/$carried"
-    case "$carried" in *.sh) chmod +x "$target/$carried" ;; esac
+    case "$carried" in
+      *.sh) chmod +x "$target/$carried" ;;
+      *.ts | *.js) mark_line "$target/$carried" "// $generated" ;;
+    esac
   done < <(cd "$sdk/harnesses/$harness" && find . -type f \
     ! -name harness.json ! -name manifest.jq | sed 's|^\./||')
 
@@ -76,3 +79,4 @@ done
 
 install_page
 compatibility_page "$plugin/COMPATIBILITY.md"
+git_attributes "$plugin/.gitattributes"
