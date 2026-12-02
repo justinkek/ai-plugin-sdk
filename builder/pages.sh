@@ -110,6 +110,10 @@ client_page() {
     page install "$client"
     printf '\n## Updating\n\n'
     page update "$client"
+    if page_source try "$client" >/dev/null; then
+      printf '\n## Trying a branch\n\n'
+      page try "$client"
+    fi
     printf '\n## Uninstalling\n\n'
     page uninstall "$client"
     printf '\n## Note\n\n%s\n' "$generated"
@@ -123,6 +127,7 @@ readme() {
     section support "What works" "$harness"
     section install "Installing" "$harness"
     section update "Updating" "$harness"
+    section try "Trying a branch" "$harness"
     section uninstall "Uninstalling" "$harness"
     printf '## Note\n\n%s\n' "$generated"
   })"
