@@ -79,6 +79,16 @@ shipped_as() {
 
 # A generated file says so on its second line, so a reader who opens one knows
 # before they edit it.
+# A file whose comment is not `#` says so the same way, on its first line,
+# because nothing above it needs to stay there.
+mark_line() {
+  local file="$1" line="$2"
+  [ -f "$file" ] || return 0
+  sed -i.bak "1i\\
+$line" "$file"
+  rm -f "$file.bak"
+}
+
 mark_scripts() {
   local folder="$1" script
   for script in "$folder"/*.sh "$folder"/hooks/*.sh "$folder"/hooks/lib/*.sh \
