@@ -84,7 +84,7 @@ registration() {
       --arg adapter "$adapter" --arg name "$name" \
       --argjson on "$(jq '.hook_on // {}' "$manifest")" '
     def command($event; $script):
-      if $adapter == "" then {type: "command", command: ("bash \"" + $root + "/hooks/" + $script + "\"")}
+      if $adapter == "" then {type: "command", command: ("bash \"" + $root + "/hooks/unless-paused.sh\" \"" + $root + "/hooks/" + $script + "\"")}
       else {type: "command", command: ("bash \"" + $root + "/" + $adapter + "\" " + $event + " \"" + $script + "\"")} end;
     def parsed: capture("^(?<kind>[a-z_]+)(\\((?<pattern>.*)\\))?$") // {kind: ., pattern: null};
     def names($kind): ($tools.kinds[$kind].tools // [$kind]);

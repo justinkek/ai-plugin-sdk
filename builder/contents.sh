@@ -106,6 +106,9 @@ hooks() {
   cp "$plugin"/hooks/*.sh "$target/hooks/" 2>/dev/null || true
   # The SDK's own hooks, which a plugin does not write and does not register.
   for helper in $(sdk_hooks); do cp "$sdk/hooks/$helper" "$target/hooks/"; done
+  if [ -z "$(harness_says "$harness" .adapter)" ] && [ ! -d "$sdk/harnesses/$harness/src" ]; then
+    cp "$sdk/hooks/unless-paused.sh" "$target/hooks/unless-paused.sh"
+  fi
   # lib/ is a directory per subject with one function to a file, so it is copied
   # whole. settings.json is the build's, not a hook's.
   cp -R "$sdk"/lib/. "$target/hooks/lib/"
@@ -152,6 +155,7 @@ setting_writer() {
   local target="$1"
   [ "$(settings_json | jq 'length')" != "0" ] || return 0
   cp "$sdk/set-setting.sh" "$target/set-setting.sh"
+  cp "$sdk/pause.sh" "$target/pause.sh"
 }
 
 contents() {

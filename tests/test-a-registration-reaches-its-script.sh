@@ -21,7 +21,9 @@ for distribution in $(distributions); do
 
   for registered in "$BUILT/$distribution/hooks/hooks.json" "$BUILT/$distribution/settings.json"; do
     [ -f "$registered" ] || continue
-    while read -r command; do
+    while read -r whole; do
+      [ -n "$whole" ] || continue
+      while read -r command; do
       [ -n "$command" ] || continue
       inside="${command#"$root/"}"
       script="$(basename "$command")"
@@ -40,6 +42,7 @@ for distribution in $(distributions); do
       [ -f "$BUILT/$distribution/$inside" ]
       assert "$distribution ships $inside" "$?" \
         "no file there, so a copy of the plugin cannot run it"
+      done < <(printf '%s\n' "$whole" | sed 's/" "/\n/g')
     done < <(commands_of "$registered")
   done
 done
