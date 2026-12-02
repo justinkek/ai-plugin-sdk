@@ -76,6 +76,25 @@ sed "s/{ceiling}/$(setting_value LINE_CEILING)/" "$(plugin_folder rules)/reply-s
 HOOK
 chmod +x "$where/hooks/say-the-rule.sh"
 
+cat > "$where/build" <<'BUILD'
+#!/usr/bin/env bash
+
+set -e
+
+plugin="$(cd "$(dirname "$0")" && pwd)"
+sdk="${AI_PLUGIN_SDK:-$plugin/../ai-plugin-sdk}"
+
+if [ ! -x "$sdk/build" ]; then
+  printf 'no ai-plugin-sdk at %s\n\n' "$sdk" >&2
+  printf 'git clone https://github.com/justinkek/ai-plugin-sdk %s\n' "$sdk" >&2
+  printf 'or set AI_PLUGIN_SDK to where yours is.\n' >&2
+  exit 1
+fi
+
+"$sdk/build" "$plugin" "$@"
+BUILD
+chmod +x "$where/build"
+
 # CI runs the SDK's tests against the plugin, and on a pull request asks for a
 # new version when the change reaches an install.
 mkdir -p "$where/.github/workflows"

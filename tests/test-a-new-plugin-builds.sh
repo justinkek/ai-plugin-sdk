@@ -12,7 +12,7 @@ made="$WORK/made"
 "$SDK/new-plugin" "$made/first-plugin" someone/first-plugin > "$WORK/said"
 assert "new-plugin runs" "$?" "an author cannot start: $(cat "$WORK/said")"
 
-for wanted in plugin.json hooks/say-the-rule.sh rules/reply-shape.md; do
+for wanted in plugin.json build hooks/say-the-rule.sh rules/reply-shape.md; do
   [ -f "$made/first-plugin/$wanted" ]
   assert "it writes $wanted" "$?" "the build would have nothing to read"
 done
@@ -30,8 +30,15 @@ assert "the manifest is readable JSON" "$?" "the build stops on the first line"
 assert "and names this SDK as the one it needs" "$?" \
   "a new plugin asks for a version that is not the one that wrote it"
 
-"$SDK/build" "$made/first-plugin" >/dev/null 2>"$WORK/built-said"
-assert "the build builds it" "$?" "it said: $(cat "$WORK/built-said")"
+AI_PLUGIN_SDK="$SDK" "$made/first-plugin/build" >/dev/null 2>"$WORK/built-said"
+assert "its own build wrapper builds it" "$?" "it said: $(cat "$WORK/built-said")"
+
+AI_PLUGIN_SDK="$WORK/nowhere" "$made/first-plugin/build" >/dev/null 2>"$WORK/missing-said"
+[ "$?" != "0" ]
+assert "and says where to put the SDK when it is not there" "$?" "it failed without saying why"
+
+grep --quiet --fixed-strings 'no ai-plugin-sdk at' "$WORK/missing-said"
+assert "naming the path it looked in" "$?" "it said: $(cat "$WORK/missing-said")"
 
 printf "\nTest group: and the hook it wrote speaks\n"
 
