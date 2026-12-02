@@ -50,6 +50,17 @@ assert "and says where to put the SDK when it is not there" "$?" "it failed with
 grep --quiet --fixed-strings 'no ai-plugin-sdk at' "$WORK/missing-said"
 assert "naming the path it looked in" "$?" "it said: $(cat "$WORK/missing-said")"
 
+printf "\nTest group: CI reads the SDK version the plugin asks for\n"
+
+workflow="$made/first-plugin/.github/workflows/tests.yml"
+
+grep --quiet --fixed-strings 'jq --raw-output '"'"'."ai-plugin-sdk".version'"'"' plugin.json' "$workflow"
+assert "the workflow reads the version from plugin.json" "$?" \
+  "CI tests against whatever the SDK happens to be, so an SDK release turns this plugin red"
+
+grep --quiet --fixed-strings -- '--branch "v$asked"' "$workflow"
+assert "and clones the tag for it" "$?" "the version it read is not the version it fetches"
+
 printf "\nTest group: and the hook it wrote speaks\n"
 
 distribution="$(for folder in "$made/first-plugin"/distributions/*/; do basename "$folder"; done | head -1)"
