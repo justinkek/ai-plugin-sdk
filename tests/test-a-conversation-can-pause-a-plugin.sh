@@ -6,14 +6,26 @@ printf "Test group: a registration runs every hook through the pause wrapper\n"
 
 for folder in "$BUILT"/*/; do
   harness="$(basename "$folder")"
-  if [ -n "$(jq --raw-output '.adapter // empty' "$SDK/harnesses/$harness/harness.json")" ] \
-    || [ -d "$SDK/harnesses/$harness/src" ]; then
-    printf "  SKIP  %s runs its hooks through its own adapter, which does not read a pause yet\n" "$harness"
+  if [ -n "$(jq --raw-output '.adapter // empty' "$SDK/harnesses/$harness/harness.json")" ]; then
+    grep --quiet --fixed-strings 'plugin_paused' "$BUILT/$harness/$(jq --raw-output '.adapter' "$SDK/harnesses/$harness/harness.json")"
+    assert "$harness reads a pause in its own adapter" "$?" "nothing can pause this install"
     continue
   fi
   [ -f "$folder/hooks/unless-paused.sh" ]
   assert "$harness carries the wrapper" "$?" "nothing can pause this install"
 done
+
+printf "\nTest group: the clients with a runner of their own read it too\n"
+
+if [ -d "$BUILT/antigravity" ]; then
+  grep --quiet --fixed-strings 'plugin_paused' "$BUILT/antigravity/antigravity-hook.sh"
+  assert "the Antigravity adapter reads a pause" "$?" "an Antigravity conversation cannot be paused"
+fi
+
+if [ -d "$BUILT/pi" ]; then
+  grep --quiet --fixed-strings 'unless-paused.sh' "$BUILT/pi/src/index.ts"
+  assert "the Pi extension runs its hooks through the wrapper" "$?" "a Pi session cannot be paused"
+fi
 
 printf "\nTest group: a pause holds in one conversation and nowhere else\n"
 

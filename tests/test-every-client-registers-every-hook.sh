@@ -35,7 +35,8 @@ registration_of() {
 # The hooks themselves, which is what every distribution has to register. A
 # harness may add one of its own on top; that one is nobody else's to run.
 first="$(distributions | head -1)"
-expected="$(for script in "$BUILT/$first"/hooks/*.sh; do basename "$script"; done | sort --unique)"
+expected="$(for script in "$BUILT/$first"/hooks/*.sh; do basename "$script"; done \
+  | grep --invert-match --line-regexp --fixed-strings unless-paused.sh | sort --unique)"
 
 [ -n "$expected" ]
 assert "$first was given hooks at all" "$?" "the build wrote none to register"

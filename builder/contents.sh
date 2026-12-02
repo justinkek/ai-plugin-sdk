@@ -106,7 +106,7 @@ hooks() {
   cp "$plugin"/hooks/*.sh "$target/hooks/" 2>/dev/null || true
   # The SDK's own hooks, which a plugin does not write and does not register.
   for helper in $(sdk_hooks); do cp "$sdk/hooks/$helper" "$target/hooks/"; done
-  if [ -z "$(harness_says "$harness" .adapter)" ] && [ ! -d "$sdk/harnesses/$harness/src" ]; then
+  if [ -z "$(harness_says "$harness" .adapter)" ]; then
     cp "$sdk/hooks/unless-paused.sh" "$target/hooks/unless-paused.sh"
   fi
   # lib/ is a directory per subject with one function to a file, so it is copied
