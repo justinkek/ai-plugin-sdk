@@ -55,6 +55,20 @@ jq --null-input --tab \
     }
   }' > "$where/plugin.json"
 
+jq --null-input --tab \
+  --arg name "$name" '
+  {
+    name: $name,
+    version: "0.1.0",
+    description: "What it is for.",
+    displayName: $name,
+    license: "MIT",
+    pi: {
+      extensions: ["./distributions/pi/src/index.ts"],
+      skills: ["./distributions/pi/skills"]
+    }
+  }' > "$where/package.json"
+
 cat > "$where/rules/reply-shape.md" <<'RULE'
 # Reply shape
 
