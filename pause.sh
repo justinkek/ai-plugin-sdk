@@ -4,8 +4,8 @@ set -e
 . "$(dirname "$0")/hooks/lib/settings.sh"
 
 case "${1:-pause}" in
-  pause) asked=asked-to-pause ;;
-  resume) asked=asked-to-resume ;;
+  pause) asked="asked-to-pause" ;;
+  resume) asked="asked-to-resume" ;;
   *) printf 'usage: pause.sh [pause|resume]\n' >&2; exit 2 ;;
 esac
 
