@@ -90,6 +90,10 @@ sed "s/{ceiling}/$(setting_value LINE_CEILING)/" "$(plugin_folder rules)/reply-s
 HOOK
 chmod +x "$where/hooks/say-the-rule.sh"
 
+owner="${repository%%/*}"
+sed -e "s/{year}/$(date +%Y)/" -e "s/{owner}/${owner:-$name}/" \
+  "$sdk/lib/LICENSE.template" > "$where/LICENSE"
+
 cat > "$where/build" <<'BUILD'
 #!/usr/bin/env bash
 

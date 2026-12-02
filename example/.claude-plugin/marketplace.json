@@ -1,0 +1,15 @@
+{
+	"name": "example-plugin",
+	"description": "What a plugin built with the SDK looks like.",
+	"owner": {
+		"name": "Justin Kek",
+		"email": "justinkekjq@gmail.com"
+	},
+	"plugins": [
+		{
+			"name": "example-plugin",
+			"source": "./distributions/claude",
+			"description": "What a plugin built with the SDK looks like."
+		}
+	]
+}

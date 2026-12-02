@@ -177,3 +177,15 @@ git_attributes() {
     printf 'COMPATIBILITY.md linguist-generated=true\n'
   } > "$file"
 }
+
+catalogued() {
+  local harness="$1" at="$2"
+  if [ ! -d "$out/$harness" ]; then return 0; fi
+  mkdir -p "$(dirname "$at")"
+  jq --tab --from-file "$sdk/harnesses/$harness/marketplace.jq" "$manifest" > "$at"
+}
+
+marketplaces() {
+  catalogued claude "$plugin/.claude-plugin/marketplace.json"
+  catalogued codex "$plugin/.agents/plugins/marketplace.json"
+}

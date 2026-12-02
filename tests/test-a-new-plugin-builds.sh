@@ -12,7 +12,7 @@ made="$WORK/made"
 "$SDK/new-plugin" "$made/first-plugin" someone/first-plugin > "$WORK/said"
 assert "new-plugin runs" "$?" "an author cannot start: $(cat "$WORK/said")"
 
-for wanted in plugin.json package.json build hooks/say-the-rule.sh rules/reply-shape.md; do
+for wanted in plugin.json package.json build LICENSE hooks/say-the-rule.sh rules/reply-shape.md; do
   [ -f "$made/first-plugin/$wanted" ]
   assert "it writes $wanted" "$?" "the build would have nothing to read"
 done

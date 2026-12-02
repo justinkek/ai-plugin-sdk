@@ -1,0 +1,24 @@
+name: tag
+
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  the-tag-names-the-version-at-it:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The commit carries the version the tag names
+        run: |
+          named="${GITHUB_REF_NAME#v}"
+          carried="$(jq --raw-output '.version' package.json)"
+          if [ "$named" != "$carried" ]; then
+            printf 'the tag says %s and the commit it points at says %s.\n\n' \
+              "$named" "$carried" >&2
+            printf 'A plugin pins its CI to v<version>, so a tag on the wrong\n' >&2
+            printf 'commit builds that plugin against the wrong SDK. Move the tag.\n' >&2
+            exit 1
+          fi
+          printf 'v%s points at a commit carrying %s.\n' "$named" "$carried"
