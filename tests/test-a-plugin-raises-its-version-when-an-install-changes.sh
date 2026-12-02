@@ -21,8 +21,11 @@ commit() {
 }
 checked() { "$SDK/version-changed" "$repository" main >/dev/null 2>&1; }
 set_version() {
-  jq --tab --arg v "$1" '.version = $v' "$repository/plugin.json" > "$WORK/plugin.json.new" \
-    && mv "$WORK/plugin.json.new" "$repository/plugin.json"
+  local held
+  for held in plugin.json package.json; do
+    jq --tab --arg v "$1" '.version = $v' "$repository/$held" > "$WORK/$held.new" \
+      && mv "$WORK/$held.new" "$repository/$held"
+  done
 }
 
 printf 'more words\n' >> "$repository/README.md"

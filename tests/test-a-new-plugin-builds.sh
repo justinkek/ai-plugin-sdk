@@ -12,7 +12,7 @@ made="$WORK/made"
 "$SDK/new-plugin" "$made/first-plugin" someone/first-plugin > "$WORK/said"
 assert "new-plugin runs" "$?" "an author cannot start: $(cat "$WORK/said")"
 
-for wanted in plugin.json build hooks/say-the-rule.sh rules/reply-shape.md; do
+for wanted in plugin.json package.json build hooks/say-the-rule.sh rules/reply-shape.md; do
   [ -f "$made/first-plugin/$wanted" ]
   assert "it writes $wanted" "$?" "the build would have nothing to read"
 done
@@ -24,6 +24,16 @@ done
 
 jq --exit-status . "$made/first-plugin/plugin.json" >/dev/null
 assert "the manifest is readable JSON" "$?" "the build stops on the first line"
+
+[ "$(jq --raw-output '.version' "$made/first-plugin/package.json")" \
+  = "$(jq --raw-output '.version' "$made/first-plugin/plugin.json")" ]
+assert "package.json names the same version as plugin.json" "$?" \
+  "a release is refused for naming two versions"
+
+jq --exit-status '(.pi.extensions | length > 0) and (.pi.skills | length > 0)' \
+  "$made/first-plugin/package.json" >/dev/null
+assert "and tells Pi where the extension and the skills are" "$?" \
+  "a Pi install of a new plugin loads nothing"
 
 [ "$(jq --raw-output '."ai-plugin-sdk".version' "$made/first-plugin/plugin.json")" \
   = "$(jq --raw-output '.version' "$SDK/package.json")" ]

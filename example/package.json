@@ -1,0 +1,15 @@
+{
+	"name": "example-plugin",
+	"version": "0.1.0",
+	"description": "What a plugin built with the SDK looks like.",
+	"displayName": "example-plugin",
+	"license": "MIT",
+	"pi": {
+		"extensions": [
+			"./distributions/pi/src/index.ts"
+		],
+		"skills": [
+			"./distributions/pi/skills"
+		]
+	}
+}

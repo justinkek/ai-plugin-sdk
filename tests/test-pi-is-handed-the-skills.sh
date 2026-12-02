@@ -14,9 +14,12 @@ if [ ! -d "$BUILT/pi" ]; then
   exit 0
 fi
 
+[ -f "$MANIFEST" ]
+assert "the plugin has a package.json" "$?" \
+  "it builds a Pi distribution, and a Pi install of it loads nothing"
+
 if [ ! -f "$MANIFEST" ]; then
-  printf "  SKIP  %s has no package.json, so a Pi install of it loads nothing\n\n" "$(basename "$PLUGIN")"
-  exit 0
+  counted
 fi
 
 names() { jq --exit-status --arg part "$1" --arg path "$2" \
