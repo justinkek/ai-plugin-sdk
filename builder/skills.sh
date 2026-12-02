@@ -8,6 +8,13 @@
 # uninstall and settings.
 
 # A skill carries the steps for the clients its install serves, and no others.
+plain_skill() {
+  local named="$1" target="$2" out="$2/skills/$1/SKILL.md"
+  mkdir -p "$target/skills/$named"
+  filled < "$sdk/skills/$named/body.md" > "$out"
+  printf '\n## Note\n\n%s\n' "$generated" >> "$out"
+}
+
 carries() {
   local named="$1" harness="$2" target="$3" out="$3/skills/$1/SKILL.md"
   mkdir -p "$target/skills/$named"
@@ -209,6 +216,8 @@ skills() {
   carries uninstall "$harness" "$target"
   carries settings "$harness" "$target"
   settings_skill "$target"
+  plain_skill pause "$target"
+  plain_skill resume "$target"
 
   [ -d "$plugin/skills" ] || return 0
   for folder in "$plugin"/skills/*/; do
