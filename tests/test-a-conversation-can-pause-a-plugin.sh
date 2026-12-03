@@ -42,6 +42,7 @@ started="$BUILT/$distribution/hooks/$(jq --raw-output '.hooks.SessionStart[0] //
 if [ ! -f "$started" ]; then
   printf "  SKIP  this plugin prints nothing at session start\n\n"
   counted
+  exit $?
 fi
 
 wrapper="$BUILT/$distribution/hooks/unless-paused.sh"
