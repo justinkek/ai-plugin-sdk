@@ -23,6 +23,7 @@ fi
 probe="$WORK/pi-probe"
 mkdir -p "$probe/src" "$probe/hooks"
 cp -R "$BUILT/pi/hooks/lib" "$probe/hooks/lib"
+cp "$BUILT/pi/hooks/unless-paused.sh" "$probe/hooks/unless-paused.sh"
 sed 's|^const registered: Record<string, string\[\]> = .*;$|const registered: Record<string, string[]> = {"PostToolUse":["note.sh"]};|' \
   "$EXTENSION" > "$probe/src/index.ts"
 cat > "$probe/hooks/note.sh" <<'HOOK'
