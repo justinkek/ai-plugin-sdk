@@ -12,7 +12,10 @@ plain_skill() {
   local named="$1" target="$2" out="$2/skills/$1/SKILL.md"
   mkdir -p "$target/skills/$named"
   filled < "$sdk/skills/$named/body.md" > "$out"
-  printf '\n## Note\n\n%s\n' "$generated" >> "$out"
+  printf '\n## Note\n\nRendered from %s %s. Say that version when asked which one is\n' \
+    "$name" "$version" >> "$out"
+  printf 'installed, and say it is the version this file was built from rather than one\n' >> "$out"
+  printf 'read off disk.\n\n%s\n' "$generated" >> "$out"
 }
 
 carries() {
