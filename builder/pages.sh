@@ -189,3 +189,30 @@ marketplaces() {
   catalogued claude "$plugin/.claude-plugin/marketplace.json"
   catalogued codex "$plugin/.agents/plugins/marketplace.json"
 }
+
+
+install_block() {
+  printf 'Copy/paste into your CLI prompt:\n\n'
+  printf '```text\n'
+  printf 'Install the %s plugin from https://github.com/%s, refer to the repo'"'"'s INSTALL.md for instructions.\n' \
+    "$name" "$repository"
+  printf '```\n\n'
+  printf 'Or 🔗 [check the installation instructions](INSTALL.md).\n\n'
+  printf 'See 🔗 [product compatibility](COMPATIBILITY.md) for what installation,\n'
+  printf 'hooks and reloads support on each product and surface.\n'
+}
+
+readme_install() {
+  local file="$1" opens="$2" closes="$3" written
+  [ -f "$file" ] || return 0
+  [ -n "$repository" ] || return 0
+  grep --quiet --fixed-strings "$opens" "$file" || return 0
+  grep --quiet --fixed-strings "$closes" "$file" || return 0
+
+  written="$(install_block)"
+  awk -v opens="$opens" -v closes="$closes" -v written="$written" '
+    $0 == opens { print; print ""; print written; print ""; inside = 1; next }
+    $0 == closes { inside = 0 }
+    !inside { print }
+  ' "$file" > "$file.new" && mv "$file.new" "$file"
+}

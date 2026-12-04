@@ -106,6 +106,14 @@ owner="${repository%%/*}"
 sed -e "s/{year}/$(date +%Y)/" -e "s/{owner}/${author_name:-${owner:-$name}}/" \
   "$sdk/lib/LICENSE.template" > "$where/LICENSE"
 
+{
+  printf '# %s\n\n' "$name"
+  printf 'What it is for.\n\n'
+  printf '## Installing\n\n'
+  printf '<!-- ai-plugin-sdk install -->\n'
+  printf '<!-- ai-plugin-sdk install end -->\n'
+} > "$where/README.md"
+
 cat > "$where/build" <<'BUILD'
 #!/usr/bin/env bash
 
