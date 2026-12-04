@@ -80,4 +80,6 @@ done
 install_page
 compatibility_page "$plugin/COMPATIBILITY.md"
 marketplaces
+readme_install "$plugin/README.md" \
+  "<!-- ai-plugin-sdk install -->" "<!-- ai-plugin-sdk install end -->"
 git_attributes "$plugin/.gitattributes"
