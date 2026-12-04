@@ -35,6 +35,14 @@ jq --exit-status '(.pi.extensions | length > 0) and (.pi.skills | length > 0)' \
 assert "and tells Pi where the extension and the skills are" "$?" \
   "a Pi install of a new plugin loads nothing"
 
+jq --exit-status '.author.name | length > 0' "$made/first-plugin/plugin.json" >/dev/null
+assert "the manifest names an author" "$?" \
+  "every install of it warns that nobody is named"
+
+[ "$(jq --raw-output '.author.name' "$made/first-plugin/package.json")" \
+  = "$(jq --raw-output '.author.name' "$made/first-plugin/plugin.json")" ]
+assert "and package.json names the same one" "$?" "the two files disagree about who wrote it"
+
 [ "$(jq --raw-output '."ai-plugin-sdk".version' "$made/first-plugin/plugin.json")" \
   = "$(jq --raw-output '.version' "$SDK/package.json")" ]
 assert "and names this SDK as the one it needs" "$?" \

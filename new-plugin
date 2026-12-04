@@ -28,17 +28,25 @@ repository="${2:-}"
 name="$(basename "$where")"
 prefix="$(printf '%s' "$name" | tr '[:lower:]-' '[:upper:]_')"
 sdk_version="$(jq --raw-output '.version' "$sdk/package.json")"
+author_name="$(git config --get user.name || true)"
+author_email="$(git config --get user.email || true)"
+[ -n "$author_name" ] || author_name="${repository%%/*}"
+[ -n "$author_name" ] || author_name="$name"
 
 mkdir -p "$where/hooks" "$where/rules"
 
 jq --null-input --tab \
   --arg name "$name" \
   --arg sdk "$sdk_version" \
-  --arg repository "$repository" '
+  --arg repository "$repository" \
+  --arg author_name "$author_name" \
+  --arg author_email "$author_email" '
   {
     name: $name,
     version: "0.1.0",
     description: "What it is for.",
+    author: ({ name: $author_name }
+      + (if $author_email == "" then {} else { email: $author_email } end)),
     license: "MIT"
   }
   + (if $repository == "" then {} else { repository: $repository } end)
@@ -56,12 +64,16 @@ jq --null-input --tab \
   }' > "$where/plugin.json"
 
 jq --null-input --tab \
-  --arg name "$name" '
+  --arg name "$name" \
+  --arg author_name "$author_name" \
+  --arg author_email "$author_email" '
   {
     name: $name,
     version: "0.1.0",
     description: "What it is for.",
     displayName: $name,
+    author: ({ name: $author_name }
+      + (if $author_email == "" then {} else { email: $author_email } end)),
     license: "MIT",
     pi: {
       extensions: ["./distributions/pi/src/index.ts"],
@@ -91,7 +103,7 @@ HOOK
 chmod +x "$where/hooks/say-the-rule.sh"
 
 owner="${repository%%/*}"
-sed -e "s/{year}/$(date +%Y)/" -e "s/{owner}/${owner:-$name}/" \
+sed -e "s/{year}/$(date +%Y)/" -e "s/{owner}/${author_name:-${owner:-$name}}/" \
   "$sdk/lib/LICENSE.template" > "$where/LICENSE"
 
 cat > "$where/build" <<'BUILD'
@@ -157,6 +169,8 @@ INSTALL.md linguist-generated=true
 COMPATIBILITY.md linguist-generated=true
 ATTRIBUTES
 
+printf 'Its author is %s, read from git. Change it in plugin.json and\n' "$author_name"
+printf 'package.json if that is not who wrote it.\n\n'
 printf '%s is ready. Build it:\n\n' "$name"
 printf '    %s/build %s\n\n' "$sdk" "$where"
 printf 'Then commit distributions/, INSTALL.md and COMPATIBILITY.md: an install\n'
