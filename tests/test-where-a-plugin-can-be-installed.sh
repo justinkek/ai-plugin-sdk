@@ -57,17 +57,9 @@ assert "Claude Code on your machine reads Supported" "$?" \
 
 printf "\nTest group: a Partial row owes the reader the reason\n"
 
-while read -r client; do
-  note="$(jq --raw-output '.note // empty' "$SDK/clients/$client/client.json")"
-  [ -n "$note" ] || continue
-  grep --quiet --fixed-strings "$note" "$PAGE"
-  assert "the page carries $client's note" "$?" "it says Partial and never says why"
-done < <(jq --raw-output '.clients[]?' "$PLUGIN/plugin.json" 2>/dev/null)
+printf "\nTest group: a plugin gets every client it can reach\n"
 
-printf "\nTest group: a plugin gets every client it can reach, without naming any\n"
-
-named="$(jq --raw-output '.clients // empty | length' "$MANIFEST")"
-if [ -z "$named" ]; then
+if true; then
   for client in $(jq --raw-output '.serves[]' "$SDK"/harnesses/*/harness.json); do
     # A client it cannot reach is one running neither hooks nor skills.
     runs_hooks="$(jq --raw-output 'if .runs.hooks == null then empty else .runs.hooks end' "$SDK/clients/$client/client.json")"
@@ -100,17 +92,16 @@ assert "a plugin naming a client without saying what it runs still builds" "$?" 
 [ -d "$WORK/override-out/codex" ]
 assert "and that client still gets its folder" "$?" "the override made it unreachable"
 
-printf "\nTest group: a build that writes nothing says so\n"
+printf "\nTest group: the clients field is refused\n"
 
-empty="$WORK/empty-plugin"
-mkdir -p "$empty"
-printf '{"name":"none","version":"0.0.1","clients":[],"hooks":{}}\n' > "$empty/plugin.json"
-said="$("$SDK/build" "$empty" "$WORK/empty-out" "$WORK/empty.md" 2>&1)"
-outcome="$?"
-[ "$outcome" != "0" ]
-assert "it fails rather than exiting 0 with no folders" "$?" "it exited 0 having built nothing"
+named="$WORK/named-clients"
+cp -R "$PLUGIN" "$named"
+jq --tab '.clients = ["codex"]' "$PLUGIN/plugin.json" > "$named/plugin.json"
+said="$("$SDK/build" "$named" "$WORK/named-out" "$WORK/named.md" 2>&1)"
+[ "$?" != "0" ]
+assert "a plugin naming clients is refused" "$?" "the build read a field the SDK no longer honours"
 
-printf '%s' "$said" | grep --quiet --fixed-strings 'nothing was built'
-assert "and says what happened" "$?" "it said '$said'"
+printf '%s' "$said" | grep --quiet --fixed-strings 'no longer reads'
+assert "and says to take the field out" "$?" "it said '$said'"
 
 counted

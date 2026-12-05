@@ -36,9 +36,6 @@ reaches() {
 served() {
   local client
   for client in $(jq --raw-output '.serves[]' "$sdk/harnesses/$1/harness.json"); do
-    if [ "$(jq '.clients // empty | length' "$manifest")" != "" ]; then
-      jq --exit-status --arg c "$client" '.clients | index($c)' "$manifest" >/dev/null || continue
-    fi
     reaches "$client" || continue
     printf '%s\n' "$client"
   done

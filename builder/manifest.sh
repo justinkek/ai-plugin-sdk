@@ -34,6 +34,13 @@ if [ -n "$unknown_events" ]; then
   printf '\nName each by its common name. The ones it knows are in builder/events.json.\n' >&2
   exit 1
 fi
+if jq --exit-status 'has("clients")' "$source_manifest" >/dev/null; then
+  printf 'plugin.json names `clients`, which the SDK no longer reads.\n\n' >&2
+  printf 'Which clients a plugin reaches is worked out from the hooks and skills it\n' >&2
+  printf 'has, against what each client runs. Take the field out.\n' >&2
+  exit 1
+fi
+
 manifest="$(mktemp)"
 trap 'rm -f "$manifest"' EXIT
 jq --slurpfile events "$sdk/builder/events.json" '
