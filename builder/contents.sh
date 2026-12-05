@@ -91,13 +91,12 @@ $line" "$file"
 
 mark_scripts() {
   local folder="$1" script
-  for script in "$folder"/*.sh "$folder"/hooks/*.sh "$folder"/hooks/lib/*.sh \
-    "$folder"/hooks/lib/*/*.sh; do
-    [ -f "$script" ] || continue
+  while read -r script; do
+    [ -n "$script" ] && [ -f "$script" ] || continue
     sed -i.bak "1a\\
 # $generated" "$script"
     rm -f "$script.bak"
-  done
+  done < <(find "$folder" -name '*.sh' -type f | sort)
 }
 
 hooks() {
