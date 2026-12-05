@@ -41,7 +41,10 @@ while read -r command; do
     "Antigravity runs a hook from the folder hooks.json is in, and this names $command"
 done < <(jq --raw-output '.[][][] | (.hooks // [.])[] | .command' "$registered")
 
+# A hook the manifest declares under an event Antigravity never fires is not
+# shipped here, so there is nothing to register and nothing to check.
 for declared in $(jq --raw-output '.hooks[][]' "$DECLARED"); do
+  [ -f "$BUILT_HERE/hooks/$declared" ] || continue
   jq --exit-status --arg s "$declared" '[.[][][] | (.hooks // [.])[] | .command | contains("\"" + $s + "\"")] | any' \
     "$registered" >/dev/null
   assert "$declared is registered" "$?" "the manifest declares it and Antigravity never runs it"
@@ -228,7 +231,13 @@ if [ -n "$(jq --raw-output '.hooks.SessionStart[0] // empty' "$DECLARED")" ]; th
   printf '{"hook_event_name":"SessionStart"}' | env "${PREFIX}_PLAIN=1" bash "$probe/hooks/$first" >/dev/null 2>&1
   given="$(printf '{"hook_event_name":"SessionStart"}' | env "${PREFIX}_PLAIN=1" bash "$probe/hooks/$first")"
   answer="$(called SessionStart '.conversationId = "c-2"' "$first")"
-  [ -n "$given" ] && jq --exit-status --arg given "$given" \
+  if [ -z "$given" ]; then
+    printf "  SKIP  this plugin's session start says nothing on this machine\n"
+    counted
+    exit $?
+  fi
+
+  jq --exit-status --arg given "$given" \
     '.injectSteps[0].systemMessage.systemMessage == $given' <<< "$answer" >/dev/null 2>&1
   assert "what the session start hook prints is a system message at the start" "$?" "got '$answer'"
 

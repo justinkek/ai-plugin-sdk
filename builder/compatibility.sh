@@ -121,7 +121,13 @@ compatibility_rows() {
           "$(printf '%s' "$row" | jq --raw-output '.says // "Not supported"')"
         continue
       fi
-      folder="$(folder_for "$client")" || continue
+      if ! folder="$(folder_for "$client")"; then
+        printf '| %s | %s | %s | | Not supported |\n' \
+          "$(printf '%s' "$row" | jq --raw-output .product)" \
+          "$(printf '%s' "$row" | jq --raw-output .surface)" \
+          "$(printf '%s' "$row" | jq --raw-output .where)"
+        continue
+      fi
       said="$(supported_on "$client")"
       printf '| %s | %s | %s | [distributions/%s](distributions/%s) | %s |\n' \
         "$(printf '%s' "$row" | jq --raw-output .product)" \
