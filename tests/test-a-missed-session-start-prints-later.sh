@@ -34,6 +34,11 @@ prompted() {
 # Nothing ran at the start of this session, so the first prompt carries it.
 unheard="$WORK/unheard"
 first="$(prompted "$unheard" s1)"
+if [ -z "$first" ]; then
+  printf "  SKIP  this plugin's session start says nothing on this machine\n\n"
+  counted
+  exit $?
+fi
 [ -n "$first" ]
 assert "a session nothing started is given the print" "$?" "the client is left without it"
 

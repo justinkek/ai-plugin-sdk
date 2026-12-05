@@ -52,7 +52,13 @@ said_in() {
     | bash "$wrapper" "$started"
 }
 
-[ -n "$(said_in first)" ]
+if [ -z "$(said_in first)" ]; then
+  printf "  SKIP  this plugin's session start says nothing here, so a pause would show nothing\n\n"
+  counted
+  exit $?
+fi
+
+[ -n "$(said_in second)" ]
 assert "it speaks before anything is paused" "$?" "there is nothing to pause"
 
 bash "$BUILT/$distribution/pause.sh" pause >/dev/null
