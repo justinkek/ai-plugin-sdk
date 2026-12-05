@@ -99,10 +99,34 @@ mark_scripts() {
   done < <(find "$folder" -name '*.sh' -type f | sort)
 }
 
+fires_here() {
+  local harness="$1" script="$2" client event wanted
+  wanted="$(jq --raw-output --arg script "$script" '
+    (.hooks // {}) | to_entries[]
+    | .key as $event
+    | .value[] | (if type == "object" then .script else . end)
+    | select(. == $script) | $event
+  ' "$source_manifest" | sort --unique)"
+  [ -n "$wanted" ] || return 0
+
+  for client in $(served "$harness"); do
+    for event in $wanted; do
+      if [ "$(client_runs "$client" ".runs.events | index(\"$event\")")" != "" ]; then
+        return 0
+      fi
+    done
+  done
+  return 1
+}
+
 hooks() {
   local harness="$1" target="$2" helper
   mkdir -p "$target/hooks/lib"
   cp "$plugin"/hooks/*.sh "$target/hooks/" 2>/dev/null || true
+  for helper in "$target"/hooks/*.sh; do
+    [ -f "$helper" ] || continue
+    fires_here "$harness" "$(basename "$helper")" || rm -f "$helper"
+  done
   # The SDK's own hooks, which a plugin does not write and does not register.
   for helper in $(sdk_hooks); do cp "$sdk/hooks/$helper" "$target/hooks/"; done
   if [ -z "$(harness_says "$harness" .adapter)" ]; then
