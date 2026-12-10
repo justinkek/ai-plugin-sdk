@@ -45,12 +45,19 @@ ran_at_defaults() {
 # The reload skill carries what the session start hooks print. The first run is
 # thrown away, because a plugin that says something once per install should not
 # say it in a rendered file.
+#
+# A hook that prints where it sits prints the folder the build wrote, which is
+# this machine's and not an install's, and differs between two runs of the
+# build. Every such path is written back out as the harness's own name for the
+# plugin's directory, so the file says where an install will find it and two
+# builds of the same sources write the same thing.
 given_at_defaults() {
-  local target="$1" script fresh
+  local target="$1" script fresh named
+  named="${harness_root:-<the folder this plugin was installed into>}"
   fresh="$(mktemp -d)"
   for script in $(jq --raw-output '.hooks.SessionStart[]? // empty' "$manifest"); do
     ran_at_defaults "$target" "$script" "$fresh" >/dev/null
-    ran_at_defaults "$target" "$script" "$fresh"
+    ran_at_defaults "$target" "$script" "$fresh" | sed "s|$target|$named|g"
   done
   rm -rf "$fresh"
 }
