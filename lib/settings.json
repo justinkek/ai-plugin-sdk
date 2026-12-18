@@ -22,7 +22,7 @@
 	},
 	"VERSION_SOURCE": {
 		"kind": "text",
-		"default": "https://raw.githubusercontent.com/{{repository}}/main/package.json",
+		"default": "https://raw.githubusercontent.com/{{repository}}/main/{{version-file}}",
 		"says": "where the update check reads the published version from"
 	}
 }

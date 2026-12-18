@@ -1,7 +1,7 @@
 Install a branch or a tag in place of the released version:
 
     claude plugin marketplace remove {{name}}
-    claude plugin marketplace add {{repository}}@<branch-or-tag>
+    claude plugin marketplace add {{repository}}@<branch-or-tag>{{claude-sparse}}
     claude plugin install {{name}}@{{name}}
 
 Start a new session. To go back to the released version, run the same three

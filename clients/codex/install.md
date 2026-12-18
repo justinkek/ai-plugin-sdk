@@ -4,7 +4,7 @@ those two commands are the whole install, and `/plugins` in the command line or
 the Plugins tab in the app does the same thing. Tell the person to run `/hooks`
 themselves, because trusting a hook is their call, not yours.
 
-    codex plugin marketplace add {{repository}}
+    codex plugin marketplace add {{repository}}{{codex-sparse}}
     codex plugin add {{name}}@{{name}}
 
 The plugin carries its own hooks and Codex reads them from the manifest, so

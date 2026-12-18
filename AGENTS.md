@@ -105,8 +105,10 @@ left in `hooks/` is what the manifest registers and nothing else.
 
 `plugin.json` is the only manifest. `hooks` is turned into each harness's own
 registration; `settings` is turned into `hooks/lib/plugin-manifest.sh`, which is
-what `lib/settings.sh` reads instead of knowing a plugin; `clients` decides which
-harnesses are built at all.
+what `lib/settings.sh` reads instead of knowing a plugin; `skipClients` switches
+clients off, and a harness with none left is not built. `repository` is a string
+or `{url, directory}`, and `builder/manifest.sh` reads both into `repository` and
+`directory`, so everything after it reads one shape.
 
 A page is the plugin's where it has one and the SDK's otherwise, so a plugin
 overrides one client's steps without carrying the other six.
@@ -122,6 +124,11 @@ build fills it in:
 | `{{display}}` | its display name |
 | `{{version}}` | its version |
 | `{{repository}}` | its `owner/repo` |
+| `{{directory}}`, `{{subpath}}` | its folder in the repository, and the same with a slash after it; both empty at the root |
+| `{{tree}}` | `/tree/main/<directory>`, empty at the root |
+| `{{up}}` | how a script in `distributions/<harness>` climbs to the repository's root |
+| `{{claude-sparse}}`, `{{codex-sparse}}` | what a marketplace add is told to check out for the folder, empty at the root |
+| `{{version-file}}` | the file the update check reads, `package.json` at the root and `<directory>/plugin.json` below it |
 | `{{prefix}}` | its name, upper case, dashes as underscores |
 | `{{home}}` | `~/.<name>` |
 | `{{hooks}}` | how many hook commands it registers |

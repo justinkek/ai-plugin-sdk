@@ -25,14 +25,15 @@ ships() {
 # client that runs neither hooks nor skills reaches nothing at all.
 reaches() {
   local client="$1"
+  # A client the plugin switches off in `skipClients` gets no page and no folder.
+  if jq --exit-status --arg c "$client" '(.skipClients // []) | index($c)' "$manifest" >/dev/null; then return 1; fi
   if [ "$(client_runs "$client" .runs.hooks)" = "true" ] && plugin_has_hooks; then return 0; fi
   if [ "$(client_runs "$client" .runs.skills)" = "true" ]; then return 0; fi
   return 1
 }
 
 # A harness serves the clients it knows how to install for. A plugin is built
-# for every one of them it can reach - naming `clients` in the manifest narrows
-# that, and most plugins never need to.
+# for every one of them it can reach, less the ones it names in `skipClients`.
 served() {
   local client
   for client in $(jq --raw-output '.serves[]' "$sdk/harnesses/$1/harness.json"); do

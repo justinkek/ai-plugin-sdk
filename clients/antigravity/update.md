@@ -1,5 +1,5 @@
     git clone --depth 1 https://github.com/{{repository}} "${TMPDIR:-/tmp}/{{name}}-install"
-    mv "${TMPDIR:-/tmp}/{{name}}-install/distributions/antigravity" "${TMPDIR:-/tmp}/{{name}}-install/{{name}}"
+    mv "${TMPDIR:-/tmp}/{{name}}-install/{{subpath}}distributions/antigravity" "${TMPDIR:-/tmp}/{{name}}-install/{{name}}"
     agy plugin uninstall {{name}}
     agy plugin install "${TMPDIR:-/tmp}/{{name}}-install/{{name}}"
     rm -rf "${TMPDIR:-/tmp}/{{name}}-install"

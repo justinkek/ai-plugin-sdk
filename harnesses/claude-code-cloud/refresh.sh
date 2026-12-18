@@ -3,7 +3,7 @@
 cat >/dev/null
 
 folder="$(cd "$(dirname "$0")" && pwd)"
-checkout="$(cd "$folder/../.." && pwd)"
+checkout="$(cd "$folder/{{up}}" && pwd)"
 [ -d "$checkout/.git" ] || exit 0
 
 . "$folder/hooks/lib/state.sh"
