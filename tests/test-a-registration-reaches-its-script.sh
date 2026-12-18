@@ -18,6 +18,7 @@ for distribution in $(distributions); do
   root="$(jq --raw-output '.root // empty' "$SDK/harnesses/$distribution/harness.json")"
   [ -n "$root" ] || continue
   root="${root//\{\{name\}\}/$NAME}"
+  root="${root//\{\{subpath\}\}/}"
 
   for registered in "$BUILT/$distribution/hooks/hooks.json" "$BUILT/$distribution/settings.json"; do
     [ -f "$registered" ] || continue

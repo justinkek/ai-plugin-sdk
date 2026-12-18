@@ -49,8 +49,17 @@ printf '%s' "$now" > "$checked"
 (
   # A version is digits, dots and dashes. Anything else is not read, so nothing
   # a published file says can end up inside the JSON this hook prints.
-  latest="$(curl --silent --fail --max-time 5 "$published" 2>/dev/null \
-    | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([0-9A-Za-z.+-]*\)".*/\1/p' | head -1)"
+  body="$(curl --silent --fail --max-time 5 "$published" 2>/dev/null)"
+  # A plugin.json names the SDK's version after its own, so the top-level key
+  # is the one asked for when jq can tell them apart, and the first one found
+  # otherwise.
+  if command -v jq >/dev/null 2>&1 && printf '%s' "$body" | jq --exit-status 'type == "object"' >/dev/null 2>&1; then
+    latest="$(printf '%s' "$body" | jq --raw-output '.version // empty | strings' 2>/dev/null \
+      | sed -n 's/^\([0-9A-Za-z.+-]*\)$/\1/p' | head -1)"
+  else
+    latest="$(printf '%s' "$body" \
+      | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([0-9A-Za-z.+-]*\)".*/\1/p' | head -1)"
+  fi
   [ -n "$latest" ] || exit 0
   newer_than_installed "$latest" || exit 0
   # The notice holds the version, and the sentence is written when it is said,

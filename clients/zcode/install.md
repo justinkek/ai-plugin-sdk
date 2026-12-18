@@ -1,5 +1,5 @@
 Open Settings, then Plugin Management, then Discover, and add
-`{{repository}}` with the `+` button. It installs the same plugin
+`{{repository}}{{tree}}` with the `+` button. It installs the same plugin
 as Claude Code does.
 
 The hooks load when a session starts, so the session you installed from does

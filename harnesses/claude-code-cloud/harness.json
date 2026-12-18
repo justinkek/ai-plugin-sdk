@@ -1,6 +1,6 @@
 {
 	"order": 2,
-	"root": "/opt/{{name}}/distributions/claude-code-cloud",
+	"root": "/opt/{{name}}/{{subpath}}distributions/claude-code-cloud",
 	"registration": "settings.json",
 	"reads": "envelope",
 	"own": {

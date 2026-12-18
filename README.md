@@ -23,7 +23,7 @@ rest of the structure is yours to add as you need it:
 
 ```
 your-plugin
-    ├── plugin.json     name, version, clients, hooks by event, settings and defaults
+    ├── plugin.json     name, version, repository, hooks by event, settings and defaults
     ├── hooks/          its own scripts, sourcing lib/ beside them
     ├── rules/          whatever it puts into a session, if anything
     ├── skills/         its own, beside the four the SDK generates
@@ -80,11 +80,48 @@ A client may read a folder of that name for itself. Antigravity reads every
 build writes them as `sdk-rules/`, `sdk-agents/` and so on. Your source keeps
 `rules/`, and every other client gets `rules/`.
 
-`clients` is optional. Leave it out and the plugin is built for every client the
-SDK knows, minus any it could not reach - a client running neither hooks nor
-skills. Name it only to narrow that. `hooks` is read by every harness: each one registers those
-scripts the way it wants to be told. `settings` is read by the settings library
-and by the settings skill, so a key you declare is a key a person is offered.
+A plugin is built for every client the SDK knows, minus any it could not reach -
+a client running neither hooks nor skills. `skipClients` switches off the ones
+you do not support:
+
+```json
+"skipClients": ["zcode", "claude-chat"]
+```
+
+Each name is a folder in the SDK's `clients/`. A client switched off gets no
+page and no distribution folder, and `COMPATIBILITY.md` says Not supported for
+it. A distribution whose every client is switched off is not written, and a
+name the SDK does not know fails the build. `hooks` is read by every harness:
+each one registers those scripts the way it wants to be told. `settings` is read
+by the settings library and by the settings skill, so a key you declare is a key
+a person is offered.
+
+## A plugin in a folder of a repository
+
+`repository` is `owner/repo` for a plugin that is the whole repository. For one
+that lives in a folder of a repository that holds more, write it the way npm
+does, with the folder in `directory`:
+
+```json
+"repository": { "url": "you/monorepo", "directory": "plugins/example" }
+```
+
+`url` may also be the full `https://github.com/you/monorepo` address. The build
+then names the folder wherever an install needs it:
+
+| Where | What it says |
+| --- | --- |
+| Claude Code, Codex | `marketplace add you/monorepo` with `--sparse` for the folder |
+| ZCode | `you/monorepo/tree/main/plugins/example` |
+| Antigravity | the copy of `plugins/example/distributions/antigravity` in the clone |
+| Claude Code in the cloud | the clone of the repository, and the install and refresh run from inside the folder |
+| the new-version notice | reads `version` from `plugins/example/plugin.json` on `main`, where a plugin at the root of its repository reads `package.json` |
+
+Two things the build cannot do for you. Claude Code and Codex read a catalog at
+the root of the repository they are told to add, so the monorepo carries one
+that lists this plugin; the one the build writes sits in the plugin's folder.
+Pi installs only a whole repository, so its page still names the repository.
+A plugin at the root of its repository builds exactly as before.
 
 ## Naming hooks
 
