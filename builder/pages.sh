@@ -51,7 +51,8 @@ page() {
 
 # Whether this install serves one client or several is the only branch in here,
 # and both readers of it ask the same way.
-serves_one() { [ "$(served "$1" | wc -l)" = "1" ]; }
+# The count is compared as a number: a Mac's wc pads it with spaces.
+serves_one() { [ "$(served "$1" | wc -l)" -eq 1 ]; }
 
 # The steps for an install: one client's page, or one per client with the
 # signature that tells them apart.
