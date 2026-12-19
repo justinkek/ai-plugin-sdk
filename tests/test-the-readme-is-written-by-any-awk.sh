@@ -100,8 +100,9 @@ marked > "$readme"
 said="$(PATH="$strict:$PATH" "$SDK/build" "$copy" 2>&1 >/dev/null)"
 assert "the build finishes" "$?" "$(printf '%s' "$said" | head -3)"
 
-[ -z "$said" ]
-assert "and awk complains of nothing" "$?" "$(printf '%s' "$said" | head -3)"
+# only what awk says counts: other steps of the build may write to stderr on some machines
+! printf '%s\n' "$said" | grep -qi 'awk'
+assert "and awk complains of nothing" "$?" "$(printf '%s\n' "$said" | grep -i 'awk' | head -3)"
 
 [ ! -e "$readme.new" ]
 assert "no README.md.new is left behind" "$?" "the plugin has a stray file to delete"
