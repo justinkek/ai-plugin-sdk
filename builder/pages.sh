@@ -210,9 +210,25 @@ readme_install() {
   grep --quiet --fixed-strings "$closes" "$file" || return 0
 
   written="$(install_block)"
-  awk -v opens="$opens" -v closes="$closes" -v written="$written" '
+
+  # The block is several lines, and the awk on a Mac refuses a newline in a
+  # value handed over with -v: "awk: newline in string". The environment
+  # carries it whole to every awk, so that is where all three go.
+  if README_OPENS="$opens" README_CLOSES="$closes" README_BLOCK="$written" awk '
+    BEGIN {
+      opens = ENVIRON["README_OPENS"]
+      closes = ENVIRON["README_CLOSES"]
+      written = ENVIRON["README_BLOCK"]
+    }
     $0 == opens { print; print ""; print written; print ""; inside = 1; next }
     $0 == closes { inside = 0 }
     !inside { print }
-  ' "$file" > "$file.new" && mv "$file.new" "$file"
+  ' "$file" > "$file.new" && mv "$file.new" "$file"; then
+    return 0
+  fi
+
+  # Whatever went wrong, the half-written copy is not the plugin's to keep.
+  rm -f "$file.new"
+  printf 'the install block could not be written into %s\n' "$file" >&2
+  return 1
 }
