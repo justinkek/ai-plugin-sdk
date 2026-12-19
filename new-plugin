@@ -114,35 +114,7 @@ sed -e "s/{year}/$(date +%Y)/" -e "s/{owner}/${author_name:-${owner:-$name}}/" \
   printf '<!-- ai-plugin-sdk install end -->\n'
 } > "$where/README.md"
 
-cat > "$where/build" <<'BUILD'
-#!/usr/bin/env bash
-
-set -e
-
-plugin="$(cd "$(dirname "$0")" && pwd)"
-sdk="${AI_PLUGIN_SDK:-$plugin/../ai-plugin-sdk}"
-
-if [ ! -x "$sdk/build" ]; then
-  printf 'no ai-plugin-sdk at %s\n\n' "$sdk" >&2
-  printf 'git clone https://github.com/justinkek/ai-plugin-sdk %s\n' "$sdk" >&2
-  printf 'or set AI_PLUGIN_SDK to where yours is.\n' >&2
-  exit 1
-fi
-
-# CI builds with the version plugin.json names, and fails when the committed
-# files differ from what that version writes. So any other copy is refused here.
-asked="$(jq --raw-output '."ai-plugin-sdk".version // empty' "$plugin/plugin.json")"
-have="$(jq --raw-output '.version' "$sdk/package.json")"
-
-if [ -n "$asked" ] && [ "$asked" != "$have" ]; then
-  printf 'plugin.json asks for ai-plugin-sdk %s, and the copy at %s is %s.\n\n' "$asked" "$sdk" "$have" >&2
-  printf 'git -C %s checkout v%s\n' "$sdk" "$asked" >&2
-  printf 'or name %s in plugin.json, to move this plugin to that version.\n' "$have" >&2
-  exit 1
-fi
-
-"$sdk/build" "$plugin" "$@"
-BUILD
+cp "$sdk/builder/build.template" "$where/build"
 chmod +x "$where/build"
 
 # CI runs the SDK's tests against the plugin, and on a pull request asks for a

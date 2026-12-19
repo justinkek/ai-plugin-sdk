@@ -83,3 +83,4 @@ marketplaces
 readme_install "$plugin/README.md" \
   "<!-- ai-plugin-sdk install -->" "<!-- ai-plugin-sdk install end -->"
 git_attributes "$plugin/.gitattributes"
+build_wrapper "$plugin/build"

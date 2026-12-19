@@ -25,6 +25,14 @@ if git -C "$PLUGIN" ls-files --error-unmatch distributions >/dev/null 2>&1; then
     "an install would copy something no source says - run the build"
 fi
 
+# The same for the script its author builds with: the build writes it, so a
+# committed one that differs is one the build has not been run over.
+if git -C "$PLUGIN" ls-files --error-unmatch build >/dev/null 2>&1; then
+  git -C "$PLUGIN" show HEAD:build 2>/dev/null | cmp -s - "$SDK/builder/build.template"
+  assert "the committed build script is the one this SDK writes" "$?" \
+    "the plugin builds with a script the SDK has since changed - run the build"
+fi
+
 printf "\nTest group: every folder holds what its harness declares, and nothing else\n"
 
 for distribution in $(distributions); do
