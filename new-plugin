@@ -129,6 +129,18 @@ if [ ! -x "$sdk/build" ]; then
   exit 1
 fi
 
+# CI builds with the version plugin.json names, and fails when the committed
+# files differ from what that version writes. So any other copy is refused here.
+asked="$(jq --raw-output '."ai-plugin-sdk".version // empty' "$plugin/plugin.json")"
+have="$(jq --raw-output '.version' "$sdk/package.json")"
+
+if [ -n "$asked" ] && [ "$asked" != "$have" ]; then
+  printf 'plugin.json asks for ai-plugin-sdk %s, and the copy at %s is %s.\n\n' "$asked" "$sdk" "$have" >&2
+  printf 'git -C %s checkout v%s\n' "$sdk" "$asked" >&2
+  printf 'or name %s in plugin.json, to move this plugin to that version.\n' "$have" >&2
+  exit 1
+fi
+
 "$sdk/build" "$plugin" "$@"
 BUILD
 chmod +x "$where/build"

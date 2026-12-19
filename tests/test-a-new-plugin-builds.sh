@@ -58,6 +58,29 @@ assert "and says where to put the SDK when it is not there" "$?" "it failed with
 grep --quiet --fixed-strings 'no ai-plugin-sdk at' "$WORK/missing-said"
 assert "naming the path it looked in" "$?" "it said: $(cat "$WORK/missing-said")"
 
+printf "\nTest group: its build wrapper refuses a copy of the SDK it does not ask for\n"
+
+# A copy of the SDK that is the same in everything but the version it names.
+other="$WORK/other-sdk"
+mkdir -p "$other"
+tar --create --file - --exclude .git --directory "$SDK" . | tar --extract --file - --directory "$other"
+jq --tab '.version = "99.0.0"' "$SDK/package.json" > "$other/package.json"
+
+before="$(find "$made/first-plugin/distributions" -type f -exec cksum {} + | sort)"
+
+AI_PLUGIN_SDK="$other" "$made/first-plugin/build" >/dev/null 2>"$WORK/other-said"
+[ "$?" != "0" ]
+assert "a copy at another version stops the build" "$?" "it built, and CI would find the committed files differ"
+
+grep --quiet --fixed-strings "$(jq --raw-output '.version' "$SDK/package.json")" "$WORK/other-said"
+assert "and says which version the plugin asks for" "$?" "it said: $(cat "$WORK/other-said")"
+
+grep --quiet --fixed-strings "99.0.0" "$WORK/other-said"
+assert "and which one the copy is" "$?" "it said: $(cat "$WORK/other-said")"
+
+[ "$(find "$made/first-plugin/distributions" -type f -exec cksum {} + | sort)" = "$before" ]
+assert "and writes nothing" "$?" "the refused build changed the distributions"
+
 printf "\nTest group: CI reads the SDK version the plugin asks for\n"
 
 workflow="$made/first-plugin/.github/workflows/tests.yml"
