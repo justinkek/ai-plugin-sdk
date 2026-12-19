@@ -81,6 +81,18 @@ assert "and which one the copy is" "$?" "it said: $(cat "$WORK/other-said")"
 [ "$(find "$made/first-plugin/distributions" -type f -exec cksum {} + | sort)" = "$before" ]
 assert "and writes nothing" "$?" "the refused build changed the distributions"
 
+printf "\nTest group: the build keeps the wrapper current\n"
+
+printf '#!/usr/bin/env bash\nexec "$AI_PLUGIN_SDK/build" "$(dirname "$0")" "$@"\n' > "$made/first-plugin/build"
+AI_PLUGIN_SDK="$SDK" "$made/first-plugin/build" >/dev/null 2>"$WORK/old-said"
+assert "an old wrapper still builds" "$?" "it said: $(cat "$WORK/old-said")"
+
+cmp -s "$SDK/builder/build.template" "$made/first-plugin/build"
+assert "and the build replaces it with the current one" "$?" "a plugin keeps a wrapper the SDK has since changed"
+
+[ -x "$made/first-plugin/build" ] && [ ! -e "$made/first-plugin/build.new" ]
+assert "which can be run, with nothing left beside it" "$?" "the author cannot run it, or has a stray file"
+
 printf "\nTest group: CI reads the SDK version the plugin asks for\n"
 
 workflow="$made/first-plugin/.github/workflows/tests.yml"

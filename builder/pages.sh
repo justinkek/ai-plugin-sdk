@@ -179,6 +179,16 @@ git_attributes() {
   } > "$file"
 }
 
+# The script a plugin's author runs. It is the SDK's, so the build writes it on
+# every run and a plugin has the current one whenever it moves to a new version.
+# It is written beside the old one and moved over it: the old one may be the
+# script that is running this build, and a shell reads its script as it goes.
+build_wrapper() {
+  local file="$1"
+  cmp -s "$sdk/builder/build.template" "$file" && return 0
+  cp "$sdk/builder/build.template" "$file.new" && chmod +x "$file.new" && mv "$file.new" "$file"
+}
+
 catalogued() {
   local harness="$1" at="$2"
   if [ ! -d "$out/$harness" ]; then return 0; fi
