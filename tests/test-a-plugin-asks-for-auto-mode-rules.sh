@@ -93,7 +93,7 @@ PY
 home="$WORK/home"
 settings="$home/.claude/settings.json"
 asked() {
-  env -u CLAUDE_CONFIG_DIR -u "${PREFIX}_HOME" HOME="$home" \
+  env -u CLAUDE_CONFIG_DIR -u EXAMPLE_PLUGIN_HOME HOME="$home" \
     python3 "$WORK/terminal.py" "$1" bash "$made/set-up.sh" ${2+"$2"}
 }
 fresh() {
@@ -197,8 +197,8 @@ for broken in '{"model": ' '' '[]' '{"autoMode": {"allow": "x"}}'; do
 done
 
 fresh "$before"
-mkdir -p "$home/.$NAME"
-: > "$home/.$NAME/state"
+mkdir -p "$home/.example-plugin"
+: > "$home/.example-plugin/state"
 ! asked y >/dev/null 2>&1 && same "$before"
 assert "no rule is added that could not be noted" "$?" "$(cat "$settings")"
 

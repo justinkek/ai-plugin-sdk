@@ -20,6 +20,14 @@ jobs:
       - name: Tests, against the example plugin
         run: tests/run-tests
 
+      # A plugin's own checks run this suite against that plugin. The example
+      # under a second name finds a test that passes for the example alone.
+      - name: Tests, against a plugin of another name
+        run: |
+          cp -R example ../another-plugin
+          jq --tab '.name = "another-plugin"' example/plugin.json > ../another-plugin/plugin.json
+          tests/run-tests ../another-plugin
+
       # Every merge here is a release, so every merge carries a version.
       - name: The version moved
         if: github.event_name == 'pull_request'

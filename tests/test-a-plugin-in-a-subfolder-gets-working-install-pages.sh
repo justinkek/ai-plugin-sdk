@@ -121,7 +121,7 @@ printf '{"ai-plugin-sdk": {"version": "0.0.1"}, "name": "example-plugin", "versi
 home="$WORK/sub-home"
 prompted() {
   printf '{"hook_event_name":"UserPromptSubmit","session_id":"v"}' \
-    | env "${PREFIX}_HOME=$home" "${PREFIX}_VERSION_SOURCE=file://$published" bash "$hook" 2>/dev/null
+    | env EXAMPLE_PLUGIN_HOME="$home" EXAMPLE_PLUGIN_VERSION_SOURCE="file://$published" bash "$hook" 2>/dev/null
   sleep 1
 }
 prompted >/dev/null

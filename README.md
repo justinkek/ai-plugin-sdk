@@ -102,7 +102,7 @@ Claude Code reads auto mode rules only from a person's own settings, a company's
 settings, or a file passed at start, so a plugin cannot carry one. It can ask:
 
 ```json
-"ai-plugin-sdk": { "version": "0.15.7" },
+"ai-plugin-sdk": { "version": "0.15.8" },
 "auto_mode": {
   "allow": [
     {
