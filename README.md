@@ -96,6 +96,32 @@ each one registers those scripts the way it wants to be told. `settings` is read
 by the settings library and by the settings skill, so a key you declare is a key
 a person is offered.
 
+## Auto mode rules
+
+Claude Code reads auto mode rules only from a person's own settings, a company's
+settings, or a file passed at start, so a plugin cannot carry one. It can ask:
+
+```json
+"ai-plugin-sdk": { "version": "0.15.7" },
+"auto_mode": {
+  "allow": [
+    {
+      "rule": "Pushing to the docs branch of a repository the user keeps notes in",
+      "why": "The plugin saves your notes there, and auto mode cannot know that"
+    }
+  ]
+}
+```
+
+Only `allow` is taken, and a rule with no `why` fails the build. A plugin with a
+rule ships `set-up.sh` in its Claude Code install, and that client's install and
+uninstall steps say to run it. `set-up.sh` shows each rule that is not in the
+settings yet, with the reason, and adds it to `autoMode.allow` in
+`${CLAUDE_CONFIG_DIR:-~/.claude}/settings.json` on a yes. A list it starts
+itself begins with `"$defaults"`, which keeps Claude Code's own rules.
+`set-up.sh --remove` takes out what it added. Both need a person at a terminal,
+and jq. No other client has auto mode rules.
+
 ## A plugin in a folder of a repository
 
 `repository` is `owner/repo` for a plugin that is the whole repository. For one

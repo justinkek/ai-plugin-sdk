@@ -84,6 +84,25 @@ jq --slurpfile events "$sdk/builder/events.json" '
 
 says() { jq --raw-output "$1 // empty" "$manifest"; }
 
+# The auto mode rules a plugin asks a person to add, each with the reason:
+#
+#   "auto_mode": { "allow": [ { "rule": "...", "why": "..." } ] }
+#
+# A person reads both before they answer, so neither may be empty, and neither
+# may hold a character a terminal does not show as itself, which could hide part
+# of the rule.
+if ! jq --exit-status '
+  def shown: type == "string" and test("\\S") and (test("[\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}]") | not);
+  (has("auto_mode") | not) or (.auto_mode
+    | type == "object" and (keys - ["allow"]) == [] and (.allow | type == "array")
+      and all(.allow[]; type == "object" and (.rule | shown) and (.why | shown)))
+' "$manifest" >/dev/null; then
+  printf 'plugin.json auto_mode is {"allow": [{"rule": "...", "why": "..."}]} and nothing else.\n' >&2
+  printf 'Every rule needs a `why`, and both are one line of plain text.\n' >&2
+  exit 1
+fi
+auto_mode_rules="$(jq '.auto_mode.allow // [] | length' "$manifest")"
+
 name="$(says .name)"
 version="$(says .version)"
 display="$(says '.displayName // .name')"
