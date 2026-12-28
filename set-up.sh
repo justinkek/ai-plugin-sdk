@@ -92,8 +92,8 @@ write_settings() {
     cp -p "$target" "$new_settings" || stop "cannot write $shown"
     grep -q "^$(printf '\t')" "$target" && indent="--tab"
   fi
-  # shellcheck disable=SC2086
   # Unquoted on purpose: an empty indent is no argument at all.
+  # shellcheck disable=SC2086
   current | jq $indent "$@" > "$new_settings" && mv "$new_settings" "$target" \
     || stop "cannot write $shown"
 }
