@@ -75,6 +75,8 @@ silencing a warning is a decision, so it is written down.
 | the shell a hook needs | `lib/shell.sh` |
 | the paths every setting reads | `lib/settings/paths.sh`, the one file there that is not a function |
 | which parts get copied where | `builder/contents.sh` |
+| how a person adds or removes the auto mode rules a plugin asks for | `set-up.sh` |
+| the steps a client gets only for a plugin that asks for one | `clients/<client>/install-auto-mode.md` and `uninstall-auto-mode.md` |
 | a folder name a client reads for itself, and what the build calls a plugin's folder of that name there | `reserved_folders` in `harnesses/<harness>/harness.json` |
 | when a plugin has to raise its version | `version-changed`, which a plugin's CI runs; `tests/version-changed` is the SDK's own |
 | how a page or a README is written | `builder/pages.sh` |

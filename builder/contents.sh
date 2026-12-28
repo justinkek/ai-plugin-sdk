@@ -181,12 +181,25 @@ setting_writer() {
   cp "$sdk/pause.sh" "$target/pause.sh"
 }
 
+# The script a person runs to add the auto mode rules the plugin asks for. It
+# goes where a client the install serves has a page saying to run it.
+rule_setter() {
+  local harness="$1" target="$2" client
+  [ "$auto_mode_rules" != "0" ] || return 0
+  for client in $(served "$harness"); do
+    if page_source install-auto-mode "$client" >/dev/null; then
+      cp "$sdk/set-up.sh" "$target/set-up.sh"
+      return 0
+    fi
+  done
+}
+
 contents() {
   local harness="$1" target="$2"
   mkdir -p "$target"
   cp "$source_manifest" "$target/plugin.json"
 
-  if ships "$harness" hooks; then hooks "$harness" "$target"; tool_reader "$harness" "$target"; setting_writer "$target"; fi
+  if ships "$harness" hooks; then hooks "$harness" "$target"; tool_reader "$harness" "$target"; setting_writer "$target"; rule_setter "$harness" "$target"; fi
   shipped "$harness" "$target"
   if ships "$harness" skills; then skills "$harness" "$target"; fi
 }

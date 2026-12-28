@@ -49,6 +49,21 @@ page() {
     | sed "s@PUBLISHED@$published@g" | filled
 }
 
+# A client with auto mode rules has two more steps for a plugin that asks for
+# one: adding them after the install, and taking them out before the removal.
+steps() {
+  local named="$1" client="$2"
+  if [ "$auto_mode_rules" = "0" ] || ! page_source "$named-auto-mode" "$client" >/dev/null; then
+    page "$named" "$client"
+    return 0
+  fi
+  case "$named" in
+    install) page install "$client"; printf '\n'; page install-auto-mode "$client" ;;
+    uninstall) page uninstall-auto-mode "$client"; printf '\n'; page uninstall "$client" ;;
+    *) page "$named" "$client" ;;
+  esac
+}
+
 # Whether this install serves one client or several is the only branch in here,
 # and both readers of it ask the same way.
 # The count is compared as a number: a Mac's wc pads it with spaces.
@@ -59,7 +74,7 @@ serves_one() { [ "$(served "$1" | wc -l)" -eq 1 ]; }
 branched() {
   local named="$1" harness="$2" client
   if serves_one "$harness"; then
-    page "$named" "$(served "$harness")"
+    steps "$named" "$(served "$harness")"
     return 0
   fi
 
@@ -69,7 +84,7 @@ branched() {
     printf '\n### %s\n\n' "$(named_client "$client")"
     page signature "$client"
     printf '\n'
-    page "$named" "$client"
+    steps "$named" "$client"
   done
 }
 
@@ -83,13 +98,13 @@ section() {
 
   printf '## %s\n\n' "$heading"
   if serves_one "$harness"; then
-    page "$named" "${shown# }"
+    steps "$named" "${shown# }"
   else
     for client in $shown; do
       if [ "$first" = "0" ]; then printf '\n'; fi
       first=0
       printf '### %s\n\n' "$(named_client "$client")"
-      page "$named" "$client"
+      steps "$named" "$client"
     done
   fi
   printf '\n'
@@ -108,7 +123,7 @@ client_page() {
       printf '\n'
     fi
     printf '## Installing\n\n'
-    page install "$client"
+    steps install "$client"
     printf '\n## Updating\n\n'
     page update "$client"
     if page_source try "$client" >/dev/null; then
@@ -116,7 +131,7 @@ client_page() {
       page try "$client"
     fi
     printf '\n## Uninstalling\n\n'
-    page uninstall "$client"
+    steps uninstall "$client"
     printf '\n## Note\n\n%s\n' "$generated"
   } > "$out"
 }
